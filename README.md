@@ -1,1 +1,72 @@
-# bump
+# Bump
+
+**Upgrade your whole stack without reading the release notes yourself.**
+
+Pick the libraries you run, the versions you're on and the versions you want. Bump sends every release note in between, for every library at once, to **SubQ Savant in a single request**. It gets back an ordered upgrade checklist. Every step carries the exact line from the official notes, and Bump checks that line word for word before showing it.
+
+Live site: https://bump-savant.vercel.app
+
+![Bump home](docs/img/home.png)
+
+## The problem
+
+Upgrading a real project means reading the release notes for every version you skip, for every library you use. Going from Django 3.2 to 5.2 on Python 3.9 to 3.13 is 117 sets of release notes, about 146K tokens. Nobody reads all of that, so upgrades break on the one line people missed.
+
+The worst breaks happen **where libraries meet**:
+- FastAPI only supports Pydantic v2 from 0.100 on.
+- Django 5.0 drops Python 3.8 and 3.9.
+- pandas 2.x raises its NumPy floor.
+
+A tool that reads one library at a time can't see these links. Neither can a tool that chops the notes into chunks and searches them.
+
+## How Bump solves it
+
+1. **We hold the real notes.** `pipeline/fetch_notes.py` pulls the official release notes for 767 versions of 9 libraries (Python, Django, pandas, NumPy, React, Pydantic, Flask, FastAPI, SQLAlchemy) straight from each project's docs, about 806K tokens in all.
+2. **Savant reads the whole range at once.** Bump selects every version after "you run" up to and including "upgrade to", for every library in your stack, and sends all of it in one Savant request (up to 1.2M tokens). Because Savant sees every library side by side, it can order the steps so one upgrade waits for another.
+3. **Every quote is checked.** Each step must quote the notes it came from. `api/plan.js` searches that exact library's notes for the quote, after normalising whitespace and markdown. If it isn't found word for word, the step is dropped and the page says how many were dropped.
+
+![A plan](docs/img/plan.png)
+
+## Why this needs Savant's long context
+
+The checklist's order comes from reading all the libraries together. Chunk-and-search would find single changes but lose the cross-library constraints, which are the part that actually breaks upgrades. Savant takes a stack's full range in one go, so nothing gets cut out.
+
+## Results from the saved plans
+
+| Stack | Notes read | Time | Steps | Quotes dropped |
+|---|---|---|---|---|
+| Django 3.2 → 5.2 on Python 3.9 → 3.13 | 117 versions, 146K tokens | 88 s | 10 | 0 |
+| pandas 1.5 → 2.2 with NumPy 1.24 → 2.1 | 29 versions, 88K tokens | 137 s | 15 | 0 |
+| Pydantic v1 → v2 with FastAPI 0.95 → 0.115 | 113 versions, 60K tokens | 123 s | 14 | 0 |
+| SQLAlchemy 1.4 → 2.0 with Flask 2.2 → 3.1 | 105 versions, 108K tokens | 87 s | 14 | 0 |
+| React 17 → 19 | 6 versions, 18K tokens | 147 s | 11 | 4 |
+
+The React run shows the check working: Savant gave 15 steps, 4 quotes weren't found word for word in the notes, and those steps were removed.
+
+## Try it
+
+- **Saved plans** load instantly on the site.
+- **Live runs** take about 1 to 3 minutes. Most of that is Savant thinking, not reading.
+- The shared key allows a few runs per visitor each hour. Paste your own SubQ key under "Use your own SubQ key" for more. The key goes with that one request and is never stored.
+
+![Mobile](docs/img/mobile.png)
+
+## Run it yourself
+
+```bash
+pip install requests packaging
+python pipeline/fetch_notes.py      # fetch and clean release notes into data/libs/
+python pipeline/build_site.py       # build site/index.html
+```
+
+Deploy on Vercel with `SUBQ_API_KEY` set. `api/plan.js` is a plain Node function with no dependencies. To rebuild the saved plans, run the function locally on port 8797 and run `python pipeline/make_examples.py`.
+
+## Files
+
+- `api/plan.js`: picks the notes, makes one Savant request (streamed), checks quotes, streams NDJSON back with keep-alives.
+- `pipeline/fetch_notes.py`: fetches official release notes per version.
+- `pipeline/build_site.py`: injects the library and version lists into the page.
+- `pipeline/make_examples.py`: builds the saved plans in `site/examples.json`.
+- `site/`: the static page.
+
+Built for SubQ's Contextmaxxing competition, on `subq-savant-1.4`.

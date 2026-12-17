@@ -1,0 +1,4 @@
+__pycache__/
+.vercel/
+node_modules/
+*.mp4

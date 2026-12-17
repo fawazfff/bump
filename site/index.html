@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bump: upgrade your whole stack from one read of the release notes</title>
+<meta name="description" content="Pick the libraries you run and the versions you want. SubQ Savant reads every release note in between, for your whole stack, in one request, and hands you an ordered upgrade checklist with checked quotes.">
+<meta property="og:title" content="Bump: upgrade your whole stack from one read of the release notes">
+<meta property="og:description" content="Every release note between your versions, for every library, read in one Savant request. Ordered checklist, every quote checked.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0f1720; --ink2:#3d4a57; --ink3:#5f6b77; --line:#dde3ea; --soft:#f3f6f9; --bg:#ffffff;
+  --go:#0b7a4b; --go-ink:#ffffff; --hi:#b3261e; --med:#8a5a00; --low:#3d4a57;
+  --r:10px; --max:1080px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Schibsted Grotesk",system-ui,sans-serif;line-height:1.12;letter-spacing:-.015em;margin:0}
+a{color:var(--ink);text-underline-offset:3px}
+a:hover{color:var(--go)}
+code,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.92em}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px;border-radius:4px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:12px;background:#fff;padding:8px 12px;z-index:9}
+
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:16px}
+.logo{min-height:44px;display:flex;align-items:center;gap:10px;font:800 22px "Schibsted Grotesk",sans-serif;text-decoration:none;letter-spacing:-.02em}
+.logo svg{display:block}
+nav.links{display:flex;gap:4px}
+nav.links a{text-decoration:none;color:var(--ink2);padding:10px 12px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center;font-weight:500}
+nav.links a:hover{background:var(--soft);color:var(--ink)}
+@media (max-width:620px){nav.links a.opt{display:none}}
+
+.hero{padding:48px 0 8px}
+.hero h1{font-size:clamp(34px,4.6vw,54px);font-weight:800;max-width:20ch}
+.hero p.lede{font-size:clamp(17px,2vw,20px);color:var(--ink2);max-width:60ch;margin:20px 0 0}
+.facts{display:flex;flex-wrap:wrap;gap:12px 28px;margin:24px 0 0;padding:0;list-style:none}
+.facts li{display:flex;flex-direction:column}
+.facts b{font:700 26px "Schibsted Grotesk",sans-serif;letter-spacing:-.02em}
+.facts span{color:var(--ink3);font-size:14px}
+
+/* tool */
+.tool{border:1px solid var(--line);border-radius:14px;padding:24px;margin:24px 0 0;background:#fff;box-shadow:0 1px 0 rgba(15,23,32,.04),0 8px 24px -16px rgba(15,23,32,.18)}
+.tool h2{font-size:22px}
+.tool .sub{color:var(--ink3);margin:6px 0 18px;font-size:15px}
+.rows{display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:minmax(130px,1.3fr) minmax(90px,1fr) 22px minmax(90px,1fr) 44px;gap:10px;align-items:end}
+.row label{display:block;font-size:13px;color:var(--ink3);margin-bottom:4px;font-weight:500}
+.row .arrow{color:var(--ink3);text-align:center;padding-bottom:12px}
+select,input[type=password],input[type=text]{width:100%;min-height:44px;border:1px solid #c5ced8;border-radius:8px;padding:8px 10px;font:inherit;background:#fff;color:var(--ink)}
+select:hover,input:hover{border-color:#9aa7b4}
+.icon-btn{width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;color:var(--ink3);display:grid;place-items:center}
+.icon-btn:hover{color:var(--hi);border-color:#e3b5b1}
+@media (max-width:640px){
+  .row{grid-template-columns:1fr 1fr 44px;padding:12px;border:1px solid var(--line);border-radius:10px}
+  .row .f-lib{grid-column:1 / 3}
+  .row .arrow{display:none}
+  .row .f-from{grid-column:1}.row .f-to{grid-column:2}
+  .row .icon-btn{grid-column:3;grid-row:1}
+}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}
+.btn{min-height:44px;padding:10px 18px;border-radius:8px;border:1px solid #c5ced8;background:#fff;color:var(--ink);font:600 15px "IBM Plex Sans",sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn:hover{border-color:var(--ink3);color:var(--ink)}
+.btn.go{background:var(--go);color:var(--go-ink);border-color:var(--go)}
+.btn.go:hover{background:#086a40;color:#fff}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.meter{margin-left:auto;font-size:14px;color:var(--ink3);text-align:right}
+.meter b{color:var(--ink);font-weight:600}
+.meter.over b{color:var(--hi)}
+@media (max-width:640px){.meter{margin-left:0;text-align:left;width:100%}}
+details.key{margin-top:14px;font-size:15px}
+details.key summary{cursor:pointer;color:var(--ink2);min-height:44px;display:inline-flex;align-items:center}
+details.key .kbox{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+details.key input{max-width:360px}
+details.key p{color:var(--ink3);font-size:14px;margin:8px 0 0;max-width:62ch}
+
+.examples{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.examples h3{font:600 15px "IBM Plex Sans",sans-serif;color:var(--ink2);margin-bottom:10px}
+.ex-list{display:flex;flex-wrap:wrap;gap:8px}
+.ex{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font:500 14px "IBM Plex Sans",sans-serif;color:var(--ink);text-align:left}
+.ex:hover{border-color:#9aa7b4;background:#fff}
+.ex[aria-pressed=true]{border-color:var(--ink);background:#fff;box-shadow:inset 0 0 0 1px var(--ink)}
+
+/* status */
+.status{margin-top:18px;padding:14px 16px;border-radius:var(--r);background:var(--soft);font-size:15px;display:none}
+.status.on{display:block}
+.status.err{background:#fdf0ef;color:#7d1a14}
+.status .t{font-family:"IBM Plex Mono",monospace;font-weight:500}
+.bar{height:4px;background:var(--line);border-radius:4px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--go);transition:width .35s ease}
+
+/* plan */
+#plan{padding:40px 0 8px;display:none}
+#plan.on{display:block;animation:rise .32s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.plan-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.plan-head h2{font-size:clamp(24px,3vw,34px);max-width:32ch}
+.plan-summary{font-size:18px;color:var(--ink2);max-width:70ch;margin:14px 0 0}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin:16px 0 0;font-size:14px;color:var(--ink3)}
+.meta b{color:var(--ink);font-weight:600}
+.progress{font-size:14px;color:var(--ink3);margin-top:22px}
+ol.steps{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
+.step{display:grid;grid-template-columns:44px 1fr;gap:6px 12px;padding:18px 0;border-bottom:1px solid var(--line)}
+.step .chk{width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
+.step .chk input{width:22px;height:22px;accent-color:var(--go);cursor:pointer;margin:0}
+.step .body{min-width:0}
+.tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.tag{font-family:"IBM Plex Mono",monospace;font-weight:500;color:var(--ink2);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.risk{font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.risk::before{content:"";width:9px;height:9px;border-radius:2px;background:currentColor}
+.risk.high{color:var(--hi)}.risk.medium{color:var(--med)}.risk.low{color:var(--low)}
+.step .act{font-size:17px;font-weight:600;margin:6px 0 2px;line-height:1.45}
+.step .why{color:var(--ink2);margin:0}
+.step.done .act{text-decoration:line-through;text-decoration-color:#9aa7b4;color:var(--ink3)}
+.step details{margin-top:8px}
+.step summary{cursor:pointer;color:var(--ink3);font-size:14px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.step summary:hover{color:var(--ink)}
+blockquote.q{margin:4px 0 0;padding:12px 14px;background:var(--soft);border-radius:8px;font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
+.q-src{font-size:13px;color:var(--ink3);margin-top:6px}
+.check{color:var(--go);font-weight:600}
+.dropped{margin-top:18px;font-size:14px;color:var(--ink3)}
+.plan-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* sections */
+section.band{padding:64px 0;border-top:1px solid var(--line)}
+section.band h2{font-size:clamp(26px,3.4vw,38px);max-width:20ch}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:28px}
+.cols h3{font-size:19px;margin-bottom:6px}
+.cols p{color:var(--ink2);margin:0}
+@media (max-width:820px){.cols{grid-template-columns:1fr}}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;margin-top:24px}
+@media (max-width:820px){.split{grid-template-columns:1fr}}
+.split p{color:var(--ink2);margin:0 0 14px;max-width:58ch}
+.compare{border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+.compare div{padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:12px;border-bottom:1px solid var(--line)}
+.compare div:last-child{border-bottom:0}
+.compare span{color:var(--ink3)}
+.compare b{font-weight:600;text-align:right}
+.compare .us{background:var(--soft)}
+.compare .us b{color:var(--go)}
+.srcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0;margin-top:24px;border-top:1px solid var(--line)}
+.srcs a{display:flex;justify-content:space-between;gap:10px;padding:14px 4px;border-bottom:1px solid var(--line);text-decoration:none;min-height:44px}
+.srcs a span{color:var(--ink3);font-size:14px}
+.faq{margin-top:20px;max-width:760px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;font-weight:600;padding:16px 0;min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--ink3);font-weight:400;font-size:20px;line-height:1}
+.faq details[open] summary::after{content:"\2212"}
+.faq p{margin:0 0 16px;color:var(--ink2)}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--ink3);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.reveal{opacity:0;transform:translateY(8px);transition:opacity .35s ease-out,transform .35s ease-out}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the tool</a>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#" aria-label="Bump home">
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#0f1720"/><path d="M8 18.5l6-6 6 6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 12.5l6-6 6 6" fill="none" stroke="#3fd08f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Bump
+  </a>
+  <nav class="links" aria-label="Main">
+    <a href="#how" class="opt">How it works</a>
+    <a href="#faq" class="opt">FAQ</a>
+    <a href="https://github.com/fawazfff/bump">GitHub</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="wrap">
+  <section class="hero" aria-labelledby="h1">
+    <h1 id="h1">Upgrade your whole stack without reading the release notes yourself.</h1>
+    <p class="lede">Pick what you run today and what you want to run. Savant reads every release note in between, for every library at once, and gives you the steps in the order to do them. Each step comes with the exact line from the official notes, checked word for word.</p>
+    <ul class="facts" id="facts"></ul>
+  </section>
+
+  <section class="tool" id="tool" aria-labelledby="tool-h">
+    <h2 id="tool-h">Your stack</h2>
+    <p class="sub">Up to five libraries. Pick a saved plan below to see a result straight away, or build your own and run it live.</p>
+    <div class="rows" id="rows"></div>
+    <div class="toolbar">
+      <button class="btn" id="add" type="button">Add a library</button>
+      <button class="btn go" id="run" type="button">Build my checklist</button>
+      <div class="meter" id="meter" aria-live="polite"></div>
+    </div>
+    <details class="key">
+      <summary>Use your own SubQ key</summary>
+      <div class="kbox">
+        <label class="sr" for="key">SubQ API key</label>
+        <input type="password" id="key" placeholder="sk-..." autocomplete="off" spellcheck="false">
+      </div>
+      <p>The shared key allows a few live runs per visitor each hour. Your key is sent with this one request to SubQ and is not stored anywhere.</p>
+    </details>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <div class="examples">
+      <h3>Saved plans, built earlier with the same engine</h3>
+      <div class="ex-list" id="exlist"></div>
+    </div>
+  </section>
+
+  <section id="plan" aria-labelledby="plan-h" tabindex="-1">
+    <div class="plan-head">
+      <h2 id="plan-h"></h2>
+      <div class="plan-actions">
+        <button class="btn" id="copy" type="button">Copy as Markdown</button>
+      </div>
+    </div>
+    <p class="plan-summary" id="plan-sum"></p>
+    <div class="meta" id="plan-meta"></div>
+    <p class="progress" id="prog"></p>
+    <ol class="steps" id="steps"></ol>
+    <p class="dropped" id="dropped"></p>
+  </section>
+</div>
+
+<section class="band" id="how" aria-labelledby="how-h"><div class="wrap">
+  <h2 id="how-h" class="reveal">One read of everything, instead of forty tabs.</h2>
+  <div class="cols">
+    <div class="reveal"><h3>We keep the notes</h3><p>Bump stores the official release notes for every version of nine popular libraries, straight from each project's own docs. No blog posts, no summaries.</p></div>
+    <div class="reveal"><h3>Savant reads the whole range</h3><p>Your stack's full range of notes goes to SubQ Savant in a single request, often a few hundred thousand tokens. It sees every library side by side, so it can tell when one upgrade has to wait for another.</p></div>
+    <div class="reveal"><h3>We check every quote</h3><p>Each step has to cite the notes it came from. Bump searches that exact library and version for the quote. If it is not there word for word, the step is thrown out and we tell you.</p></div>
+  </div>
+</div></section>
+
+<section class="band" aria-labelledby="why-h"><div class="wrap">
+  <h2 id="why-h" class="reveal">Why it has to be one request.</h2>
+  <div class="split">
+    <div class="reveal">
+      <p>Upgrades break where libraries meet. FastAPI only works with Pydantic v2 from 0.100 on. Django 5.0 stops supporting Python 3.9. pandas 2.x has its own NumPy floor. A tool that reads one library at a time can't see any of that.</p>
+      <p>Chopping the notes into pieces and searching them (what most AI tools do) loses the same links. Savant's context window holds the whole stack at once, so the order of the checklist comes from reading all of it together.</p>
+    </div>
+    <div class="compare reveal" aria-label="Reading the notes by hand versus Bump">
+      <div><span>Django 3.2 to 5.2 with Python 3.9 to 3.13</span><b></b></div>
+      <div><span>Release notes to read</span><b>117 versions</b></div>
+      <div><span>Size</span><b>about 146K tokens</b></div>
+      <div><span>Reading it yourself</span><b>a long afternoon</b></div>
+      <div class="us"><span>Bump with Savant</span><b>88 seconds, 10 steps</b></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" aria-labelledby="src-h"><div class="wrap">
+  <h2 id="src-h" class="reveal">Where the notes come from</h2>
+  <div class="srcs" id="srcs"></div>
+</div></section>
+
+<section class="band" id="faq" aria-labelledby="faq-h"><div class="wrap">
+  <h2 id="faq-h" class="reveal">Questions</h2>
+  <div class="faq">
+    <details><summary>Why does a live run take a minute or two?</summary><p>Savant reads the whole range and then thinks it through before writing the plan. Most of the wait is the thinking, not the reading: a run over 60K tokens and a run over 800K tokens take roughly the same time. The saved plans load instantly.</p></details>
+    <details><summary>Can I trust the steps?</summary><p>Every quote has been found word for word in the library and version it is credited to. Steps whose quotes could not be found are removed and counted under the list. The advice in each step is Savant's reading of that quote, so read the quote before you act on anything high risk.</p></details>
+    <details><summary>Why only these nine libraries?</summary><p>Bump only answers from release notes it actually holds, so each library has to be fetched and cleaned first. Python, Django, pandas, NumPy, React, Pydantic, Flask, FastAPI and SQLAlchemy cover a lot of real stacks. Adding more is a matter of adding a source to the fetch script.</p></details>
+    <details><summary>Does it look at my code?</summary><p>No. Bump only reads the release notes. It tells you what changed between your versions and in what order to deal with it. Searching your own code for the things it names is the next step, and the quotes give you the exact words to search for.</p></details>
+    <details><summary>Is there a size limit?</summary><p>Live runs are capped at 1.2 million tokens of notes, which covers every combination on this page. Savant can take far more, but very large inputs get slower and less precise, so we keep runs where the quality is high.</p></details>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>Bump, built on SubQ Savant for the Contextmaxxing competition.</span>
+  <span><a href="https://github.com/fawazfff/bump">Source on GitHub</a></span>
+</div></footer>
+
+<script>
+const LIBS = {"django": {"name": "Django", "src": "https://docs.djangoproject.com/en/stable/releases/", "versions": [["3.2", 6156], ["3.2.1", 765], ["3.2.2", 232], ["3.2.3", 107], ["3.2.4", 495], ["3.2.5", 331], ["3.2.6", 104], ["3.2.7", 52], ["3.2.8", 93], ["3.2.9", 63], ["3.2.10", 117], ["3.2.11", 388], ["3.2.12", 162], ["3.2.13", 220], ["3.2.14", 107], ["3.2.15", 112], ["3.2.16", 76], ["3.2.17", 125], ["3.2.18", 115], ["3.2.19", 201], ["3.2.20", 98], ["3.2.21", 93], ["3.2.22", 239], ["3.2.23", 146], ["3.2.24", 77], ["3.2.25", 161], ["4.0", 5722], ["4.0.1", 563], ["4.0.2", 495], ["4.0.3", 120], ["4.0.4", 247], ["4.0.5", 101], ["4.0.6", 106], ["4.0.7", 111], ["4.0.8", 75], ["4.0.9", 125], ["4.0.10", 114], ["4.1", 5796], ["4.1.1", 504], ["4.1.2", 476], ["4.1.3", 82], ["4.1.4", 182], ["4.1.5", 73], ["4.1.6", 160], ["4.1.7", 146], ["4.1.8", 53], ["4.1.9", 200], ["4.1.10", 98], ["4.1.11", 93], ["4.1.12", 239], ["4.1.13", 146], ["4.2", 4256], ["4.2.1", 676], ["4.2.2", 403], ["4.2.3", 182], ["4.2.4", 126], ["4.2.5", 243], ["4.2.6", 451], ["4.2.7", 233], ["4.2.8", 333], ["4.2.9", 56], ["4.2.10", 77], ["4.2.11", 161], ["4.2.12", 68], ["4.2.13", 22], ["4.2.14", 390], ["4.2.15", 350], ["4.2.16", 203], ["4.2.17", 280], ["4.2.18", 160], ["4.2.19", 63], ["4.2.20", 83], ["4.2.21", 311], ["4.2.22", 197], ["4.2.23", 83], ["4.2.24", 97], ["4.2.25", 214], ["4.2.26", 208], ["4.2.27", 293], ["4.2.28", 682], ["4.2.29", 453], ["4.2.30", 593], ["5.0", 5326], ["5.0.1", 303], ["5.0.2", 421], ["5.0.3", 363], ["5.0.4", 227], ["5.0.5", 267], ["5.0.6", 22], ["5.0.7", 436], ["5.0.8", 574], ["5.0.9", 202], ["5.0.10", 280], ["5.0.11", 160], ["5.0.12", 63], ["5.0.13", 83], ["5.0.14", 115], ["5.1", 3473], ["5.1.1", 498], ["5.1.2", 149], ["5.1.3", 136], ["5.1.4", 358], ["5.1.5", 192], ["5.1.6", 107], ["5.1.7", 258], ["5.1.8", 167], ["5.1.9", 310], ["5.1.10", 197], ["5.1.11", 83], ["5.1.12", 97], ["5.1.13", 214], ["5.1.14", 208], ["5.1.15", 293], ["5.2", 3530], ["5.2.1", 776], ["5.2.2", 598], ["5.2.3", 167], ["5.2.4", 145], ["5.2.5", 173], ["5.2.6", 150], ["5.2.7", 278], ["5.2.8", 317], ["5.2.9", 447], ["5.2.10", 112], ["5.2.11", 682], ["5.2.12", 496], ["5.2.13", 593], ["5.2.14", 356], ["5.2.15", 699], ["5.2.16", 419], ["5.2.17", 884], ["5.2.18", 928], ["5.2.19", 986], ["5.2.20", 1220]]}, "fastapi": {"name": "FastAPI", "src": "https://fastapi.tiangolo.com/release-notes/", "versions": [["0.95.0", 939], ["0.95.1", 563], ["0.95.2", 373], ["0.96.0", 386], ["0.96.1", 339], ["0.97.0", 213], ["0.98.0", 671], ["0.99.0", 596], ["0.99.1", 55], ["0.100.0", 939], ["0.100.1", 385], ["0.101.0", 381], ["0.101.1", 471], ["0.102.0", 232], ["0.103.0", 63], ["0.103.1", 459], ["0.103.2", 450], ["0.104.0", 171], ["0.104.1", 569], ["0.105.0", 200], ["0.106.0", 1122], ["0.107.0", 64], ["0.108.0", 52], ["0.109.0", 1204], ["0.109.1", 3419], ["0.109.2", 63], ["0.110.0", 867], ["0.110.1", 4099], ["0.110.2", 526], ["0.110.3", 292], ["0.111.0", 335], ["0.111.1", 1799], ["0.112.0", 740], ["0.112.1", 828], ["0.112.2", 756], ["0.112.3", 775], ["0.112.4", 211], ["0.113.0", 128], ["0.114.0", 219], ["0.114.1", 258], ["0.114.2", 135], ["0.115.0", 694], ["0.115.1", 858], ["0.115.2", 19], ["0.115.3", 520], ["0.115.4", 1132], ["0.115.5", 2892], ["0.115.6", 447], ["0.115.7", 2478], ["0.115.8", 443], ["0.115.9", 1011], ["0.115.10", 341], ["0.115.11", 138], ["0.115.12", 336], ["0.115.13", 1803], ["0.115.14", 223], ["0.116.0", 296], ["0.116.1", 80], ["0.116.2", 1350], ["0.117.0", 468], ["0.117.1", 26], ["0.118.0", 433], ["0.118.1", 429], ["0.118.2", 45], ["0.118.3", 17], ["0.119.0", 317], ["0.119.1", 93], ["0.120.0", 247], ["0.120.1", 48], ["0.120.2", 99], ["0.120.3", 107], ["0.120.4", 25], ["0.121.0", 156], ["0.121.1", 101], ["0.121.2", 131], ["0.121.3", 106], ["0.122.0", 255], ["0.122.1", 64], ["0.123.0", 30], ["0.123.1", 165], ["0.123.2", 175], ["0.123.3", 48], ["0.123.4", 50], ["0.123.5", 165], ["0.123.6", 42], ["0.123.7", 22], ["0.123.8", 35], ["0.123.9", 41], ["0.123.10", 49], ["0.124.0", 44], ["0.124.1", 95], ["0.124.2", 27], ["0.124.3", 186], ["0.124.4", 15], ["0.125.0", 618], ["0.126.0", 189], ["0.127.0", 102], ["0.127.1", 190], ["0.128.0", 40], ["0.128.1", 1601], ["0.128.2", 360], ["0.128.3", 142], ["0.128.4", 147], ["0.128.5", 56], ["0.128.6", 66], ["0.128.7", 181], ["0.128.8", 67], ["0.129.0", 103], ["0.129.1", 433], ["0.129.2", 85], ["0.130.0", 65], ["0.131.0", 23], ["0.132.0", 212], ["0.132.1", 63], ["0.133.0", 18], ["0.133.1", 47], ["0.134.0", 190], ["0.135.0", 28], ["0.135.1", 136], ["0.135.2", 1082], ["0.135.3", 185], ["0.135.4", 84], ["0.136.0", 19], ["0.136.1", 479], ["0.136.2", 973], ["0.136.3", 31], ["0.137.0", 1665], ["0.137.1", 40], ["0.137.2", 522], ["0.138.0", 245], ["0.138.1", 129], ["0.138.2", 72], ["0.139.0", 586], ["0.139.1", 648], ["0.139.2", 39], ["0.140.0", 140], ["0.140.1", 28], ["0.140.2", 36], ["0.140.3", 22], ["0.140.4", 21], ["0.140.5", 22], ["0.140.6", 28], ["0.140.7", 55], ["0.140.8", 22], ["0.140.9", 87], ["0.140.10", 79], ["0.140.11", 33], ["0.140.12", 26], ["0.140.13", 70], ["0.141.0", 33], ["0.141.1", 49], ["0.142.0", 1048], ["0.142.1", 22], ["0.142.2", 25], ["0.142.3", 560], ["0.142.4", 21], ["0.143.0", 122], ["0.143.1", 22], ["0.143.2", 305], ["0.143.3", 44], ["0.143.4", 19], ["0.143.5", 22], ["0.144.0", 21], ["0.145.0", 45], ["0.146.0", 53], ["0.147.0", 155], ["0.148.0", 211], ["0.149.0", 140], ["0.150.0", 105], ["0.151.0", 179], ["0.152.0", 91], ["0.153.0", 98], ["0.154.0", 23], ["0.155.0", 98], ["0.156.0", 24], ["0.156.1", 25], ["0.156.2", 25], ["0.156.3", 24], ["0.156.4", 39], ["0.156.5", 18], ["0.156.6", 26], ["0.156.7", 24], ["0.156.8", 23], ["0.157.0", 93], ["0.158.0", 19], ["0.158.1", 18], ["0.158.2", 19], ["0.159.0", 27], ["0.159.1", 21], ["0.160.0", 178], ["0.161.0", 22], ["0.161.1", 23], ["0.162.0", 177], ["0.162.1", 522], ["0.162.2", 61], ["0.162.3", 365], ["0.162.4", 19], ["0.162.5", 49], ["0.162.6", 19], ["0.162.7", 46], ["0.163.0", 27], ["0.163.1", 24], ["0.163.2", 519], ["0.164.0", 20], ["0.165.0", 19], ["0.165.1", 471], ["0.165.2", 64], ["0.166.0", 16], ["0.167.0", 47], ["0.168.0", 25], ["0.168.1", 19]]}, "flask": {"name": "Flask", "src": "https://flask.palletsprojects.com/en/stable/changes/", "versions": [["1.1.0", 964], ["1.1.1", 48], ["1.1.2", 54], ["1.1.3", 39], ["1.1.4", 31], ["2.0.0", 980], ["2.0.1", 402], ["2.0.2", 212], ["2.0.3", 165], ["2.1.0", 549], ["2.1.1", 32], ["2.1.2", 41], ["2.1.3", 91], ["2.2.0", 1152], ["2.2.1", 26], ["2.2.2", 64], ["2.2.3", 49], ["2.2.4", 15], ["2.2.5", 35], ["2.3.0", 590], ["2.3.1", 17], ["2.3.2", 45], ["2.3.3", 48], ["3.0.0", 85], ["3.0.1", 87], ["3.0.2", 34], ["3.0.3", 68], ["3.1.0", 340], ["3.1.1", 102], ["3.1.2", 57], ["3.1.3", 38]]}, "numpy": {"name": "NumPy", "src": "https://numpy.org/doc/stable/release.html", "versions": [["1.22.0", 3577], ["1.22.1", 481], ["1.22.2", 547], ["1.22.3", 415], ["1.22.4", 510], ["1.23.0", 3171], ["1.23.1", 293], ["1.23.2", 383], ["1.23.3", 431], ["1.23.4", 401], ["1.23.5", 288], ["1.24.0", 4105], ["1.24.1", 420], ["1.24.2", 420], ["1.24.3", 422], ["1.24.4", 210], ["1.25.0", 4882], ["1.25.1", 347], ["1.25.2", 445], ["1.26.0", 2225], ["1.26.1", 1130], ["1.26.2", 553], ["1.26.3", 930], ["1.26.4", 434], ["2.0.0", 12593], ["2.0.1", 625], ["2.0.2", 432], ["2.1.0", 2982], ["2.1.1", 292], ["2.1.2", 349], ["2.1.3", 549], ["2.2.0", 1539], ["2.2.1", 411], ["2.2.2", 376], ["2.2.3", 452], ["2.2.4", 435], ["2.2.5", 437], ["2.2.6", 309], ["2.3.0", 3766], ["2.3.1", 396], ["2.3.2", 401], ["2.3.3", 513], ["2.3.4", 705], ["2.3.5", 384], ["2.4.0", 5807], ["2.4.1", 396], ["2.4.2", 328], ["2.4.3", 379], ["2.4.4", 259], ["2.4.5", 619], ["2.4.6", 172], ["2.5.0", 5300]]}, "pandas": {"name": "pandas", "src": "https://pandas.pydata.org/docs/whatsnew/", "versions": [["1.3.0", 17366], ["1.3.1", 653], ["1.3.2", 680], ["1.3.3", 751], ["1.3.4", 700], ["1.3.5", 372], ["1.4.0", 16194], ["1.4.1", 631], ["1.4.2", 554], ["1.4.3", 916], ["1.4.4", 885], ["1.5.0", 15914], ["1.5.1", 1311], ["1.5.2", 424], ["1.5.3", 699], ["2.0.0", 24230], ["2.0.1", 1079], ["2.0.2", 719], ["2.0.3", 464], ["2.1.0", 15135], ["2.1.1", 641], ["2.1.2", 983], ["2.1.3", 201], ["2.1.4", 554], ["2.2.0", 11809], ["2.2.1", 1493], ["2.2.2", 522], ["2.2.3", 271], ["2.3.0", 1611], ["2.3.1", 770], ["2.3.2", 317], ["2.3.3", 749], ["3.0.0", 27712], ["3.0.1", 691], ["3.0.2", 709], ["3.0.3", 703], ["3.0.4", 624], ["3.0.5", 146], ["3.0.6", 806], ["3.1.0", 48526], ["3.1.1", 467], ["3.1.2", 689]]}, "pydantic": {"name": "Pydantic", "src": "https://docs.pydantic.dev/latest/changelog/", "versions": [["1.9.0", 67], ["1.9.1", 536], ["1.9.2", 128], ["1.10.0a1", 12], ["1.10.0a2", 12], ["1.10.0b1", 12], ["1.10.0", 1761], ["1.10.1", 17], ["1.10.2", 151], ["1.10.3", 290], ["1.10.4", 17], ["1.10.5", 107], ["1.10.6", 109], ["1.10.7", 154], ["1.10.8", 101], ["1.10.9", 65], ["1.10.10", 75], ["1.10.11", 43], ["1.10.12", 43], ["1.10.13", 34], ["1.10.14", 61], ["1.10.15", 76], ["1.10.16", 86], ["1.10.17", 92], ["1.10.18", 107], ["1.10.19", 58], ["1.10.20", 159], ["1.10.21", 31], ["1.10.22", 26], ["1.10.23", 23], ["1.10.24", 118], ["2.0a1", 16], ["2.0a2", 15], ["2.0a3", 15], ["2.0a4", 15], ["2.0b1", 16], ["2.0b2", 30], ["2.0b3", 16], ["2.0", 11259], ["2.0.1", 99], ["2.0.2", 110], ["2.0.3", 1000], ["2.1.0", 881], ["2.1.1", 19], ["2.2.0", 1030], ["2.2.1", 99], ["2.3.0", 244], ["2.4.0", 871], ["2.4.1", 78], ["2.4.2", 132], ["2.5.0b1", 12], ["2.5.0", 1895], ["2.5.1", 74], ["2.5.2", 134], ["2.5.3", 51], ["2.6.0b1", 12], ["2.6.0", 1880], ["2.6.1", 202], ["2.6.2", 59], ["2.6.3", 48], ["2.6.4", 72], ["2.7.0b1", 12], ["2.7.0", 2123], ["2.7.1", 464], ["2.7.2", 135], ["2.7.3", 47], ["2.7.4", 50], ["2.8.0b1", 12], ["2.8.0", 1591], ["2.8.1", 158], ["2.8.2", 31], ["2.9.0b1", 12], ["2.9.0b2", 12], ["2.9.0", 2585], ["2.9.1", 152], ["2.9.2", 137], ["2.10.0b1", 12], ["2.10.0b2", 12], ["2.10.0", 2200], ["2.10.1", 238], ["2.10.2", 133], ["2.10.3", 153], ["2.10.4", 202], ["2.10.5", 44], ["2.10.6", 45], ["2.11.0a1", 1484], ["2.11.0a2", 358], ["2.11.0b1", 2638], ["2.11.0b2", 90], ["2.11.0", 304], ["2.11.1", 37], ["2.11.2", 151], ["2.11.3", 45], ["2.11.4", 186], ["2.11.5", 69], ["2.11.6", 48], ["2.11.7", 31], ["2.11.8", 23], ["2.11.9", 20], ["2.11.10", 20], ["2.12.0a1", 1026], ["2.12.0b1", 419], ["2.12.0", 412], ["2.12.1", 236], ["2.12.2", 65], ["2.12.3", 226], ["2.12.4", 405], ["2.12.5", 128], ["2.13.0b1", 1129], ["2.13.0b2", 97], ["2.13.0b3", 549], ["2.13.0", 284], ["2.13.1", 32], ["2.13.2", 32], ["2.13.3", 29], ["2.13.4", 62], ["2.14.0a1", 288], ["2.14.0b1", 869], ["2.14.0b2", 985], ["2.14.0", 551], ["2.14.1", 169], ["2.14.2", 631], ["2.14.3", 511], ["2.14.4", 298]]}, "python": {"name": "Python", "src": "https://docs.python.org/3/whatsnew/", "versions": [["3.8", 19915], ["3.9", 14164], ["3.10", 19204], ["3.11", 19962], ["3.12", 25688], ["3.13", 28700], ["3.14", 32584]]}, "react": {"name": "React", "src": "https://github.com/facebook/react/blob/main/CHANGELOG.md", "versions": [["16.8.0", 732], ["16.8.1", 90], ["16.8.2", 249], ["16.8.3", 193], ["16.8.4", 59], ["16.8.5", 294], ["16.8.6", 155], ["16.9.0", 973], ["16.10.0", 406], ["16.10.1", 54], ["16.10.2", 51], ["16.11.0", 112], ["16.12.0", 90], ["16.13.0", 829], ["16.13.1", 138], ["16.14.0", 56], ["17.0.0", 2797], ["17.0.1", 33], ["17.0.2", 106], ["18.0.0", 5508], ["18.1.0", 672], ["18.2.0", 466], ["18.3.0", 371], ["18.3.1", 29], ["19.0.0", 11085], ["19.0.1", 37], ["19.0.2", 54], ["19.0.3", 37], ["19.0.4", 51], ["19.0.5", 33], ["19.0.6", 37], ["19.0.7", 43], ["19.1.0", 1458], ["19.1.1", 34], ["19.1.2", 37], ["19.1.3", 91], ["19.1.4", 37], ["19.1.5", 51], ["19.1.6", 33], ["19.1.7", 37], ["19.1.8", 43], ["19.2.0", 1701], ["19.2.1", 37], ["19.2.2", 91], ["19.2.3", 37], ["19.2.4", 51], ["19.2.5", 33], ["19.2.6", 37], ["19.2.7", 43], ["19.3.0", 6820]]}, "sqlalchemy": {"name": "SQLAlchemy", "src": "https://docs.sqlalchemy.org/en/20/changelog/", "versions": [["1.4.0", 17508], ["1.4.1", 1078], ["1.4.2", 882], ["1.4.3", 991], ["1.4.4", 493], ["1.4.5", 1150], ["1.4.6", 1055], ["1.4.7", 1314], ["1.4.8", 923], ["1.4.9", 467], ["1.4.10", 953], ["1.4.11", 149], ["1.4.12", 2102], ["1.4.13", 734], ["1.4.14", 735], ["1.4.15", 480], ["1.4.16", 1016], ["1.4.17", 77], ["1.4.18", 1340], ["1.4.19", 1126], ["1.4.20", 1083], ["1.4.21", 1322], ["1.4.22", 703], ["1.4.23", 2074], ["1.4.24", 2360], ["1.4.25", 85], ["1.4.26", 3046], ["1.4.27", 2109], ["1.4.28", 1983], ["1.4.29", 958], ["1.4.30", 1632], ["1.4.31", 232], ["1.4.32", 1834], ["1.4.33", 1475], ["1.4.34", 183], ["1.4.35", 304], ["1.4.36", 1189], ["1.4.37", 1151], ["1.4.38", 1298], ["1.4.39", 95], ["1.4.40", 1500], ["1.4.41", 735], ["1.4.42", 1033], ["1.4.43", 1580], ["1.4.44", 554], ["1.4.45", 1118], ["1.4.46", 1253], ["1.4.47", 809], ["1.4.48", 247], ["1.4.49", 480], ["1.4.50", 554], ["1.4.51", 303], ["1.4.52", 130], ["1.4.53", 665], ["1.4.54", 517], ["2.0.0", 13883], ["2.0.1", 1373], ["2.0.2", 2273], ["2.0.3", 155], ["2.0.4", 1255], ["2.0.5", 2175], ["2.0.6", 670], ["2.0.7", 133], ["2.0.8", 1433], ["2.0.9", 593], ["2.0.10", 1682], ["2.0.11", 818], ["2.0.12", 195], ["2.0.13", 1014], ["2.0.14", 705], ["2.0.15", 509], ["2.0.16", 1160], ["2.0.17", 922], ["2.0.18", 1269], ["2.0.19", 891], ["2.0.20", 1566], ["2.0.21", 1967], ["2.0.22", 1651], ["2.0.23", 1551], ["2.0.24", 1357], ["2.0.25", 630], ["2.0.26", 1511], ["2.0.27", 91], ["2.0.28", 532], ["2.0.29", 1314], ["2.0.30", 887], ["2.0.31", 960], ["2.0.32", 1846], ["2.0.33", 1202], ["2.0.34", 170], ["2.0.35", 796], ["2.0.36", 938], ["2.0.37", 1351], ["2.0.38", 594], ["2.0.39", 932], ["2.0.40", 977], ["2.0.41", 622], ["2.0.42", 1576], ["2.0.43", 629], ["2.0.44", 1854], ["2.0.45", 1360], ["2.0.46", 884], ["2.0.47", 1127], ["2.0.48", 141], ["2.0.49", 1039], ["2.0.50", 895], ["2.0.51", 565], ["2.0.52", 2013], ["2.0.53", 2032], ["2.0.54", 286], ["2.0.55", 2694], ["2.0.56", 2070], ["2.0.57", 134], ["2.0.58", 1422], ["2.0.59", 1166], ["2.0.60", 126]]}};
+const STATS = {"libs": 9, "versions": 767, "tokens": 805679};
+const MAX = 1200000;
+let EX = [];
+
+function pv(v){const m=String(v).match(/^(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:(a|b|rc)(\d+))?/);if(!m)return null;return[+m[1],+(m[2]||0),+(m[3]||0),m[4]?-1:0,+(m[5]||0)];}
+function cmp(a,b){a=pv(a);b=pv(b);for(let i=0;i<5;i++)if(a[i]!==b[i])return a[i]-b[i];return 0;}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtK=n=>n>=1e6?(n/1e6).toFixed(2)+'M':Math.round(n/1000)+'K';
+const $=id=>document.getElementById(id);
+
+// minor lines: "from" = first release of a line, "to" = last release of a line
+function lines(lib){
+  const out=[];let cur=null;
+  for(const [v] of LIBS[lib].versions){
+    const p=pv(v);if(!p||p[3]<0)continue;
+    const key=p[0]+'.'+p[1];
+    if(!cur||cur.key!==key){cur={key,first:v,last:v};out.push(cur);}else cur.last=v;
+  }
+  return out;
+}
+function rangeTokens(lib,from,to){let t=0,n=0;for(const [v,k] of LIBS[lib].versions){if(cmp(v,from)>0&&cmp(v,to)<=0){t+=k;n++;}}return{t,n};}
+
+// facts
+$('facts').innerHTML=[[STATS.libs,'libraries'],[STATS.versions.toLocaleString(),'versions of release notes'],[fmtK(STATS.tokens),'tokens of official notes on file']].map(([b,s])=>`<li><b>${b}</b><span>${s}</span></li>`).join('');
+$('srcs').innerHTML=Object.entries(LIBS).map(([k,l])=>`<a href="${l.src}" rel="noopener">${esc(l.name)} <span>${l.versions.length} versions</span></a>`).join('');
+
+// rows
+function rowHTML(i){
+  const opts=Object.entries(LIBS).map(([k,l])=>`<option value="${k}">${esc(l.name)}</option>`).join('');
+  return `<div class="row" data-i="${i}">
+    <div class="f-lib"><label for="lib${i}">Library</label><select id="lib${i}" class="lib">${opts}</select></div>
+    <div class="f-from"><label for="from${i}">You run</label><select id="from${i}" class="from"></select></div>
+    <div class="arrow" aria-hidden="true">&rarr;</div>
+    <div class="f-to"><label for="to${i}">Upgrade to</label><select id="to${i}" class="to"></select></div>
+    <button class="icon-btn rm" type="button" aria-label="Remove this library"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  </div>`;
+}
+let rid=0;
+function fillVersions(row,from,to){
+  const lib=row.querySelector('.lib').value, L=lines(lib);
+  const f=row.querySelector('.from'), t=row.querySelector('.to');
+  f.innerHTML=L.slice(0,-1).map(x=>`<option value="${x.first}">${x.key}</option>`).join('');
+  t.innerHTML=L.slice(1).map(x=>`<option value="${x.last}">${x.key} (${x.last})</option>`).join('');
+  const pick=(sel,val,fallback)=>{const o=[...sel.options];let m=val&&o.find(x=>x.value===val||x.textContent.split(' ')[0]===val||x.value.startsWith(val+'.'));sel.value=m?m.value:fallback(o).value;};
+  pick(f,from,o=>o[Math.max(0,o.length-4)]);
+  pick(t,to,o=>o[o.length-1]);
+}
+function addRow(lib,from,to){
+  const rows=$('rows');if(rows.children.length>=5)return;
+  rows.insertAdjacentHTML('beforeend',rowHTML(rid++));
+  const row=rows.lastElementChild,used=[...rows.querySelectorAll('.lib')].slice(0,-1).map(s=>s.value);
+  const sel=row.querySelector('.lib');
+  sel.value=lib||Object.keys(LIBS).find(k=>!used.includes(k));
+  fillVersions(row,from,to);
+  sel.addEventListener('change',()=>{fillVersions(row);update();});
+  row.querySelector('.from').addEventListener('change',update);
+  row.querySelector('.to').addEventListener('change',update);
+  row.querySelector('.rm').addEventListener('click',()=>{if(rows.children.length>1){row.remove();update();}});
+  update();
+}
+function stack(){return[...$('rows').children].map(r=>({lib:r.querySelector('.lib').value,from:r.querySelector('.from').value,to:r.querySelector('.to').value}));}
+function update(){
+  const s=stack();let t=0,n=0,bad='';
+  const libs=s.map(x=>x.lib);
+  if(new Set(libs).size!==libs.length)bad='Each library can only be added once.';
+  for(const x of s){if(cmp(x.from,x.to)>=0){bad=`Pick a newer "upgrade to" version for ${LIBS[x.lib].name}.`;continue;}const r=rangeTokens(x.lib,x.from,x.to);t+=r.t;n+=r.n;}
+  if(!bad&&t>MAX)bad='That is over the 1.2M token cap for live runs. Narrow a range.';
+  const m=$('meter');m.classList.toggle('over',!!bad);
+  m.innerHTML=bad?`<b>${esc(bad)}</b>`:`Savant will read <b>${n} versions</b> of notes, about <b>${fmtK(t)} tokens</b>`;
+  $('run').disabled=!!bad;$('add').disabled=$('rows').children.length>=5;
+}
+$('add').addEventListener('click',()=>addRow());
+
+// status
+let timer=null;
+function status(html,err){const s=$('status');s.className='status on'+(err?' err':'');s.innerHTML=html;}
+function clearStatus(){$('status').className='status';clearInterval(timer);}
+
+// plan rendering
+let current=null;
+function title(p){return p.stack.map(s=>`${s.name||LIBS[s.lib].name} ${s.from.replace(/\.0$/,'')} → ${s.to}`).join(', ');}
+function render(p,{saved}={}){
+  current=p;
+  const key='bump:'+JSON.stringify(p.stack.map(s=>[s.lib,s.from,s.to]))+':'+(p.summary||'').length;
+  let ticks={};try{ticks=JSON.parse(localStorage.getItem(key)||'{}');}catch(e){}
+  $('plan-h').textContent=title(p);
+  $('plan-sum').textContent=p.summary||'';
+  const vers=Object.values(p.versions||{}).reduce((a,b)=>a+b,0);
+  $('plan-meta').innerHTML=[`<span><b>${vers}</b> versions read</span>`,`<span><b>${fmtK(p.tokens)}</b> tokens in one request</span>`,`<span><b>${p.seconds}s</b> ${saved?'when it was built':'to answer'}</span>`,`<span><b>${p.steps.length}</b> steps, every quote found in the notes</span>`].join('');
+  $('steps').innerHTML=p.steps.map((s,i)=>{
+    const src=LIBS[s.lib]?.src||'#';
+    return `<li class="step${ticks[i]?' done':''}" data-i="${i}">
+      <label class="chk"><input type="checkbox" ${ticks[i]?'checked':''} aria-label="Mark step ${i+1} done"></label>
+      <div class="body">
+        <div class="tags"><span class="tag">${esc(s.library)} ${esc(s.version)}</span><span class="risk ${esc(s.risk)}">${esc(s.risk)} risk</span></div>
+        <p class="act">${esc(s.action)}</p>
+        <p class="why">${esc(s.why)}</p>
+        <details><summary>Show the line from the release notes</summary>
+          <blockquote class="q">${esc(s.quote)}</blockquote>
+          <div class="q-src"><span class="check">Found word for word</span> in the ${esc(s.library)} ${esc(s.found_in)} notes. <a href="${src}" rel="noopener">Official source</a></div>
+        </details>
+      </div></li>`;}).join('');
+  const prog=()=>{const d=$('steps').querySelectorAll('input:checked').length;$('prog').textContent=`${d} of ${p.steps.length} done`;};
+  $('steps').querySelectorAll('.step').forEach(li=>{
+    li.querySelector('input').addEventListener('change',e=>{li.classList.toggle('done',e.target.checked);ticks[li.dataset.i]=e.target.checked;try{localStorage.setItem(key,JSON.stringify(ticks));}catch(_){}prog();});
+  });
+  prog();
+  const dr=p.dropped||[];
+  $('dropped').textContent=dr.length?`${dr.length} more step${dr.length>1?'s were':' was'} left out because the quote could not be found word for word in the notes.`:'No steps were left out: every quote Savant gave was found in the notes.';
+  const el=$('plan');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
+}
+$('copy').addEventListener('click',async()=>{
+  if(!current)return;const p=current;
+  const md=`# Upgrade plan: ${title(p)}\n\n${p.summary}\n\n`+p.steps.map(s=>`- [ ] **${s.library} ${s.version}** (${s.risk} risk): ${s.action}\n  - Why: ${s.why}\n  - Notes say: "${s.quote}"`).join('\n')+`\n\nBuilt with Bump on SubQ Savant. Every quote checked against the official release notes.\n`;
+  try{await navigator.clipboard.writeText(md);$('copy').textContent='Copied';}catch(e){$('copy').textContent='Copy failed';}
+  setTimeout(()=>$('copy').textContent='Copy as Markdown',1600);
+});
+
+// examples
+function showExample(i,btn){
+  const e=EX[i];
+  document.querySelectorAll('.ex').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
+  $('rows').innerHTML='';for(const s of e.stack)addRow(s.lib,s.from,s.to);
+  clearStatus();render(e,{saved:true});
+  $('plan').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  $('plan').focus({preventScroll:true});
+}
+fetch('examples.json').then(r=>r.json()).then(list=>{EX=list;$('exlist').innerHTML=list.map((e,i)=>`<button class="ex" type="button" aria-pressed="false" data-i="${i}">${esc(e.label)}</button>`).join('');
+  $('exlist').querySelectorAll('.ex').forEach(b=>b.addEventListener('click',()=>showExample(+b.dataset.i,b)));}).catch(()=>{$('exlist').textContent='Saved plans could not be loaded.';});
+
+// live run
+$('run').addEventListener('click',async()=>{
+  const s=stack(),key=$('key').value.trim();
+  document.querySelectorAll('.ex').forEach(b=>b.setAttribute('aria-pressed','false'));
+  $('run').disabled=true;const t0=Date.now();let tokens=0,vers=0;
+  const paint=()=>{const sec=Math.round((Date.now()-t0)/1000);const pct=Math.min(95,sec/120*100);
+    status(`<div>Savant is reading <b>${vers||'…'}</b> versions of release notes${tokens?`, about <b>${fmtK(tokens)}</b> tokens`:''}, in one request. <span class="t">${sec}s</span></div><div>Most runs finish in one to three minutes. Keep this tab open.</div><div class="bar"><i style="width:${pct}%"></i></div>`);};
+  paint();clearInterval(timer);timer=setInterval(paint,1000);
+  try{
+    const r=await fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(key?{stack:s,key}:{stack:s})});
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf='',done=null,err=null;
+    for(;;){const {value,done:end}=await rd.read();if(end)break;buf+=dec.decode(value,{stream:true});let k;
+      while((k=buf.indexOf('\n'))>=0){const line=buf.slice(0,k).trim();buf=buf.slice(k+1);if(!line)continue;let j;try{j=JSON.parse(line);}catch(e){continue;}
+        if(j.start){tokens=j.tokens;vers=j.versions;paint();}else if(j.done)done=j;else if(j.error)err=j.error;}}
+    if(buf.trim()){try{const j=JSON.parse(buf);if(j.done)done=j;if(j.error)err=j.error;}catch(e){}}
+    clearInterval(timer);
+    if(done){clearStatus();render(done);$('plan').scrollIntoView({behavior:'smooth',block:'start'});$('plan').focus({preventScroll:true});}
+    else status(esc(err||'Something went wrong. Try again, or open a saved plan.'),true);
+  }catch(e){clearInterval(timer);status('Could not reach the server. Check your connection and try again.',true);}
+  finally{update();}
+});
+
+// start
+addRow('pydantic','1.10.0','2.10.6');addRow('fastapi','0.95.0','0.115.14');
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{rootMargin:'0px 0px -8% 0px'}):null;
+document.querySelectorAll('.reveal').forEach(el=>io?io.observe(el):el.classList.add('in'));
+</script>
+</body>
+</html>
