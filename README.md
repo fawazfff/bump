@@ -6,6 +6,8 @@ Pick the libraries you run, the versions you're on and the versions you want. Bu
 
 Live site: https://bump-savant.vercel.app
 
+Demo video (1:25, with narration): [docs/demo.mp4](docs/demo.mp4)
+
 ![Bump home](docs/img/home.png)
 
 ## The problem
