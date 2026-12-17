@@ -98,4 +98,4 @@ module.exports = async (req, res) => {
   } catch (e) { clearInterval(hb); res.write(JSON.stringify({ error: String(e.message || e) }) + '\n'); }
   finally { active--; res.end(); }
 };
-module.exports.LIBS = LIBS; module.exports.select = select;
+module.exports.LIBS = LIBS; module.exports.select = select; module.exports.prompt = prompt; module.exports.savant = savant; module.exports.verify = verify; module.exports.NAMES = NAMES;

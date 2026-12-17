@@ -7,6 +7,9 @@
 <meta name="description" content="Pick the libraries you run and the versions you want. SubQ Savant reads every release note in between, for your whole stack, in one request, and hands you an ordered upgrade checklist with checked quotes.">
 <meta property="og:title" content="Bump: upgrade your whole stack from one read of the release notes">
 <meta property="og:description" content="Every release note between your versions, for every library, read in one Savant request. Ordered checklist, every quote checked.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://bump-savant.vercel.app/">
+<meta property="og:image" content="https://bump-savant.vercel.app/og/home.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://bump-savant.vercel.app/og/home.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -138,6 +141,15 @@ details.key p{color:var(--ink3);font-size:14px;margin:8px 0 0;max-width:62ch}
 .ex{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font:500 14px "Geist",sans-serif;color:var(--ink);text-align:left}
 .ex:hover{border-color:#b9b8c8;background:#fff}
 .ex[aria-pressed=true]{border-color:var(--ink);background:#fff;box-shadow:inset 0 0 0 1px var(--ink)}
+.paste{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.paste label{display:block;font-size:14px;color:var(--ink2);margin-bottom:8px}
+.paste textarea{width:100%;font:14px/1.5 "Geist Mono",monospace;border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical;background:var(--soft);color:var(--ink)}
+.paste-bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.paste label.file{position:relative;margin:0;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;font-size:15px}
+.paste .file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.paste .file:focus-within{outline:2px solid var(--navy);outline-offset:2px}
+.paste-out{margin:10px 0 0;font-size:14px;color:var(--ink2)}
+.paste-out b{color:var(--ink)}
 .status{margin-top:18px;padding:14px 16px;border-radius:14px;background:var(--soft);font-size:15px;display:none}
 .status.on{display:block}
 .status.err{background:#fdf0ef;color:#7d1a14}
@@ -299,8 +311,15 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <div class="rows" id="rows"></div>
     <div class="toolbar">
       <button class="btn" id="add" type="button">Add a library</button>
+      <button class="btn" id="paste-btn" type="button" aria-expanded="false" aria-controls="paste">Paste requirements.txt or package.json</button>
       <button class="btn go" id="run" type="button">Build my checklist</button>
       <div class="meter" id="meter" aria-live="polite"></div>
+    </div>
+    <div class="paste" id="paste" hidden>
+      <label for="paste-in">Paste your <span class="mono">requirements.txt</span>, <span class="mono">pyproject.toml</span> or <span class="mono">package.json</span>. It is read in your browser and never sent anywhere.</label>
+      <textarea id="paste-in" rows="6" spellcheck="false" placeholder="Django==3.2.18&#10;pandas>=1.5&#10;numpy==1.24.4&#10;python_requires = &quot;>=3.9&quot;"></textarea>
+      <div class="paste-bar"><button class="btn go" id="paste-go" type="button">Fill my stack</button><label class="btn file">Or pick a file<input type="file" id="paste-file" accept=".txt,.json,.toml,.cfg,.in"></label></div>
+      <p class="paste-out" id="paste-out" aria-live="polite"></p>
     </div>
     <div class="status" id="status" role="status" aria-live="polite"></div>
     <div class="examples">
@@ -331,8 +350,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   </div>
   <div class="split">
     <div class="reveal">
-      <p>Upgrades break where libraries meet. FastAPI only supports Pydantic v2 from 0.100 on. Django 5.0 drops Python 3.9. Django 5.2 only supports Python 3.14 from 5.2.8. A tool that reads one library at a time can't see any of that.</p>
-      <p>Chopping the notes into chunks and searching them loses the same links. Savant's context window holds the whole stack at once, so the order of the checklist comes from reading all of it together.</p>
+      <p>Upgrades break where libraries meet. FastAPI only supports Pydantic v2 from 0.100 on. Django 5.0 drops Python 3.9. Django 5.2 only supports Python 3.14 from 5.2.8. Those links are scattered across different libraries' notes.</p>
+      <p>Read one library at a time and you get one long list per library, with overlaps and no shared order, to merge by hand. Savant's context window holds the whole stack at once, so you get one short checklist in one order from one read.</p>
     </div>
     <div class="compare reveal" aria-label="Reading the notes by hand versus Bump">
       <div><span>Django 3.2 → 5.2 with Python 3.9 → 3.13</span><b></b></div>
@@ -475,6 +494,35 @@ function update(){
   $('run').disabled=!!bad;$('add').disabled=$('rows').children.length>=5;
 }
 $('add').addEventListener('click',()=>addRow());
+
+// paste a dependency file: read in the browser, map packages to the libraries on file
+const PKG={django:'django',pandas:'pandas',numpy:'numpy',react:'react','react-dom':'react',pydantic:'pydantic',flask:'flask',fastapi:'fastapi',sqlalchemy:'sqlalchemy','flask-sqlalchemy':null};
+function parseDeps(txt){
+  const found=new Map(),other=new Set();const put=(name,ver)=>{const k=String(name).toLowerCase().replace(/_/g,'-');const m=String(ver||'').match(/(\d+)\.(\d+)/);if(k in PKG&&PKG[k]){if(!found.has(PKG[k])&&m)found.set(PKG[k],m[1]+'.'+m[2]);}else if(k&&!/^(python|requires-python|python-requires|python-version|version|target-version|minversion|node|npm)$/.test(k))other.add(name);};
+  let j=null;try{j=JSON.parse(txt);}catch(e){}
+  if(j&&typeof j==='object'){for(const sec of['dependencies','devDependencies','peerDependencies'])for(const [n,v] of Object.entries(j[sec]||{}))put(n,v);}
+  else for(let line of txt.split(/\r?\n/)){
+    line=line.replace(/#.*/,'').trim();if(!line||line.startsWith('-'))continue;
+    let m=line.match(/^["']?([A-Za-z0-9_.\-]+)(?:\[[^\]]*\])?["']?\s*(?:=\s*["'{]?\s*(?:version\s*=\s*["'])?)?\s*(?:==|>=|~=|\^|~|<=|>|=)\s*["']?v?(\d+(?:\.\d+)*)/);
+    if(m){put(m[1],m[2]);continue;}
+    m=line.match(/^["']([A-Za-z0-9_.\-]+)(?:\[[^\]]*\])?\s*(?:==|>=|~=|<=|>)\s*(\d+(?:\.\d+)*)/);if(m)put(m[1],m[2]);
+  }
+  const py=txt.match(/(?:python_requires|requires-python|python_version|python)\s*[=:]\s*["']?[>=~^ ]*(3\.\d+)/i)||txt.match(/^python-(3\.\d+)/m);
+  if(py&&!found.has('python'))found.set('python',py[1]);
+  return{found,other:[...other].slice(0,8)};
+}
+function fillFromPaste(txt){
+  const {found,other}=parseDeps(txt),out=$('paste-out');
+  if(!found.size){out.innerHTML='No covered libraries found. Bump has notes for '+Object.values(LIBS).map(l=>esc(l.name)).join(', ')+'.';return;}
+  const rows=[],latest=[];
+  for(const [lib,v] of [...found].sort((a,b)=>(b[0]==='python')-(a[0]==='python'))){const L=lines(lib);const i=L.findIndex(x=>x.key===v);const idx=i<0?(cmp(v,L[0].key)<0?0:-1):i;
+    if(idx<0||idx>=L.length-1){latest.push(LIBS[lib].name+' '+v);continue;}rows.push([lib,L[idx].key]);}
+  if(rows.length){$('rows').innerHTML='';for(const [lib,k] of rows.slice(0,5))addRow(lib,k);}
+  out.innerHTML=(rows.length?`Filled <b>${rows.slice(0,5).map(([l,k])=>esc(LIBS[l].name)+' '+k).join(', ')}</b>, each up to its newest release. Change any row before you run it.`:'')+(latest.length?` Already current: ${esc(latest.join(', '))}.`:'')+(other.length?` Not covered yet: ${esc(other.join(', '))}${other.length>=8?' and more':''}.`:'');
+}
+$('paste-btn').addEventListener('click',()=>{const p=$('paste'),o=p.hidden;p.hidden=!o;$('paste-btn').setAttribute('aria-expanded',String(o));if(o)$('paste-in').focus();});
+$('paste-go').addEventListener('click',()=>fillFromPaste($('paste-in').value));
+$('paste-file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{$('paste-in').value=t;fillFromPaste(t);});});
 
 // status
 let timer=null;

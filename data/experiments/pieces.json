@@ -1,0 +1,1071 @@
+{
+ "Django 3.2 → 5.2 on Python 3.9 → 3.13": {
+  "label": "Django 3.2 → 5.2 on Python 3.9 → 3.13",
+  "stack": [
+   {
+    "lib": "python",
+    "from": "3.9",
+    "to": "3.13",
+    "name": "Python"
+   },
+   {
+    "lib": "django",
+    "from": "3.2",
+    "to": "5.2",
+    "name": "Django"
+   }
+  ],
+  "pieces": [
+   {
+    "lib": "python",
+    "name": "Python",
+    "seconds": 86,
+    "tokens": 93592,
+    "summary": "This is a large four-release Python upgrade from 3.9 to 3.13, with many removals and behavior changes that require code, dependency, and tooling audits. The riskiest part is the 3.12–3.13 removal wave (distutils, imp/asyncore, and the remaining legacy stdlib modules), compounded by PEP 667's locals() semantics, and no note above specifically affects the concurrent Django 3.2→5.2 upgrade.",
+    "steps": [
+     {
+      "library": "Python",
+      "version": "3.10",
+      "risk": "medium",
+      "action": "Remove loop= arguments from calls to asyncio high-level APIs and use the running loop instead.",
+      "why": "Most asyncio high-level APIs no longer accept an explicit loop parameter.",
+      "quote": "The loop parameter has been removed from most of asyncio‘s high-level API following deprecation in Python 3.8.",
+      "lib": "python",
+      "found_in": "3.10",
+      "version_ok": true
+     },
+     {
+      "library": "Python",
+      "version": "3.10",
+      "risk": "medium",
+      "action": "Audit calls that pass Decimal, Fraction, or other lossy integer-like objects to builtins or extension functions, and convert explicitly where intended.",
+      "why": "These arguments are no longer accepted implicitly, which can turn working calls into errors.",
+      "quote": "Builtin and extension functions that take integer arguments no longer accept Decimals, Fractions and other objects that can be converted to integers only with a loss",
+      "lib": "python",
+      "found_in": "3.10",
+      "version_ok": true
+     },
+     {
+      "library": "Python",
+      "version": "3.10",
+      "risk": "low",
+      "action": "Update traceback formatting calls to use exc= instead of etype=.",
+      "why": "The parameter was renamed, so keyword callers can break.",
+      "quote": "The etype parameters of the format_exception(), format_exception_only(), and print_exception() functions in the traceback module have been renamed to exc.",
+      "lib": "python",
+      "found_in": "3.10",
+      "version_ok": true
+     },
+     {
+      "library": "Python",
+      "version": "3.11",
+      "risk": "low",
+      "action": "Remove 'U' from file modes passed to open(), io.open(), codecs.open(), and fileinput.FileInput.",
+      "why": "The universal-newline flag is no longer accepted in the mode string.",
+      "quote": "open(), io.open(), codecs.open() and fileinput.FileInput no longer accept 'U' (“universal newline”) in the file mode.",
+      "lib": "python",
+      "found_in": "3.11",
+      "version_ok": true
+     },
+     {
+      "library": "Python",
+      "version": "3.11",
+      "risk": "medium",
+      "action": "Move global inline regex flags to the start of the pattern or pass them as compile flags.",
+      "why": "Flags placed later in the pattern are no longer accepted.",
+      "quote": "In re Regular expression syntax, global inline flags (e.g. (?i)) can now only be used at the start of regular expressions.",
+      "lib": "python",
+      "found_in": "3.11",
+      "version_ok": true
+     },
+     {
+      "library": "Python",
+      "version": "3.11",
+      "risk": "medium",
+      "action": "Replace @asyncio.coroutine generator-based coroutines with async def implementations.",
+      "why": "The legacy decorator was removed, so decorated coroutines will fail.",
+      "quote": "Removed the @asyncio.coroutine() decorator enabling legacy generator-based coroutines to be compatible with async / await code.",
+      "lib": "python",
+      "found_in": "3.11",
+      "version_ok": true
+     },
+     {
+      "library": "Python",
+      "version": "3.12",
+      "risk": "high",
+      "action": "Replace all distutils imports and build logic with setuptools or maintained standard-library alternatives.",
+      "why": "distutils is removed in 3.12, so dependent builds and imports will fail.",
+      "quote": "Remove the distutils package.",
+      "lib": "python",
+      "found_in": "3.12",
+      "version_ok": true
+     },
+     {
+      "library": "Python",
+      "version": "3.12",
+      "risk": "high",
+      "action": "Migrate asynchat/asyncore users to asyncio and imp users to importlib.",
+      "why": "These modules are removed in 3.12, breaking imports outright.",
+      "quote": "The asynchat, asyncore, and imp modules have been removed",
+      "lib": "python",
+      "found_in": "3.12",
+      "version_ok": true
+     },
+     {
+      "library": "Python",
+      "version": "3.12",
+      "risk": "medium",
+      "action": "Convert bytearray and memoryview path arguments to exact bytes before passing them to os APIs.",
+      "why": "The os module now accepts only exact bytes for bytes paths.",
+      "quote": "The os module no longer accepts bytes-like paths, like bytearray and memoryview types: only the exact bytes type is accepted for bytes strings.",
+      "lib": "python",
+      "found_in": "3.12",
+      "version_ok": true
+     },
+     {
+      "library": "Python",
+      "version": "3.12",
+      "risk": "medium",
+      "action": "Update tokenize consumers to handle PEP 701 f-string tokens such as FSTRING_START, FSTRING_MIDDLE, and FSTRING_END.",
+      "why": "The token stream for f-strings changed and can break token-based tools.",
+      "quote": "The output of the tokenize.tokenize() and tokenize.generate_tokens() functions is now changed due to the changes introduced in PEP 701.",
+      "lib": "python",
+      "found_in": "3.12",
+      "version_ok": true
+     },
+     {
+      "library": "Python",
+      "version": "3.12",
+      "risk": "medium",
+      "action": "Replace ssl.wrap_socket() with an SSLContext and its wrap_socket() method.",
+      "why": "The legacy helper is removed in 3.12.",
+      "quote": "Remove the ssl.wrap_socket() function, deprecated in Python 3.7",
+      "lib": "python",
+      "found_in": "3.12",
+      "version_ok": true
+     },
+     {
+      "library": "Python",
+      "version": "3.13",
+      "risk": "high",
+      "action": "Replace removed legacy stdlib modules such as cgi, telnetlib, and uu with maintained PyPI or standard-library alternatives.",
+      "why": "The remaining PEP 594 modules are gone in 3.13, so imports will fail.",
+      "quote": "PEP 594: The remaining 19 “dead batteries” (legacy stdlib modules) have been removed from the standard library",
+      "lib": "python",
+      "found_in": "3.13",
+      "version_ok": true
+     },
+     {
+      "library": "Python",
+      "version": "3.13",
+      "risk": "high",
+      "action": "Audit code that mutates the result of locals() and pass explicit namespaces to exec() or eval() where results must be visible.",
+      "why": "PEP 667 changes optimized-scope locals() to an independent snapshot, so implicit mutation no longer works.",
+      "quote": "Calling locals() in an optimized scope now produces an independent snapshot on each call, and hence no longer implicitly updates previously returned references.",
+      "lib": "python",
+      "found_in": "3.13",
+      "version_ok": true
+     },
+     {
+      "library": "Python",
+      "version": "3.13",
+      "risk": "medium",
+      "action": "Replace cafile, capath, and cadefault arguments to urllib.request.urlopen() with an SSLContext passed via context=.",
+      "why": "Those parameters are removed in 3.13.",
+      "quote": "Remove the cafile, capath, and cadefault parameters of the urllib.request.urlopen() function, deprecated in Python 3.6.",
+      "lib": "python",
+      "found_in": "3.13",
+      "version_ok": true
+     }
+    ],
+    "dropped": []
+   },
+   {
+    "lib": "django",
+    "name": "Django",
+    "seconds": 81,
+    "tokens": 52860,
+    "summary": "This is a large multi-major-version upgrade from Django 3.2 to 5.2 while moving Python 3.9 to 3.13, so it should be staged rather than done in one jump. The riskiest part is the cumulative removal of deprecated APIs and settings, especially storage, timezone/localization, and form-rendering defaults.",
+    "steps": [
+     {
+      "library": "Django",
+      "version": "4.0",
+      "risk": "medium",
+      "action": "Update CSRF_TRUSTED_ORIGINS values to include the scheme and change leading-dot entries to asterisk-plus-dot form.",
+      "why": "Requests from trusted origins can otherwise fail CSRF checks after the 4.0 upgrade.",
+      "quote": "Values in the CSRF_TRUSTED_ORIGINS setting must include the scheme (e.g. 'http://' or 'https://') instead of only the hostname.",
+      "lib": "django",
+      "found_in": "4.0",
+      "version_ok": true
+     },
+     {
+      "library": "Django",
+      "version": "4.0",
+      "risk": "high",
+      "action": "Audit and replace APIs removed in 4.0, starting with is_safe_url() and the other deprecated import/template names.",
+      "why": "Several 4.0 removals will break imports and template tags.",
+      "quote": "django.utils.http.is_safe_url() is removed.",
+      "lib": "django",
+      "found_in": "4.0",
+      "version_ok": true
+     },
+     {
+      "library": "Django",
+      "version": "4.1",
+      "risk": "medium",
+      "action": "Retest admin changelist searches over multi-valued relationships and adjust expectations if they relied on any-term matching.",
+      "why": "Search rows must now match all terms from the related model rather than any term.",
+      "quote": "Admin changelist searches using multiple search terms are now applied in a single call to filter(), rather than in sequential filter() calls.",
+      "lib": "django",
+      "found_in": "4.1",
+      "version_ok": true
+     },
+     {
+      "library": "Django",
+      "version": "4.1",
+      "risk": "medium",
+      "action": "Fix code that accesses related managers on unsaved model instances.",
+      "why": "Reverse foreign key access on unsaved objects now raises ValueError.",
+      "quote": "a reverse foreign key now raises ValueError when calling related managers for unsaved objects.",
+      "lib": "django",
+      "found_in": "4.1",
+      "version_ok": true
+     },
+     {
+      "library": "Django",
+      "version": "4.1",
+      "risk": "low",
+      "action": "Change logout links to POST forms before moving past 4.1.",
+      "why": "GET-based logout is deprecated and later removed.",
+      "quote": "Logging out via GET requests to the built-in logout view is deprecated.",
+      "lib": "django",
+      "found_in": "4.1",
+      "version_ok": true
+     },
+     {
+      "library": "Django",
+      "version": "4.2",
+      "risk": "high",
+      "action": "Move file and static storage configuration to STORAGES before 5.0 removes the old settings.",
+      "why": "DEFAULT_FILE_STORAGE and STATICFILES_STORAGE are deprecated here and removed in 5.0.",
+      "quote": "The DEFAULT_FILE_STORAGE setting is deprecated in favor of STORAGES[\"default\"].",
+      "lib": "django",
+      "found_in": "4.2",
+      "version_ok": true
+     },
+     {
+      "library": "Django",
+      "version": "4.2",
+      "risk": "medium",
+      "action": "Replace Meta.index_together with Meta.indexes and generate or squash the resulting migrations.",
+      "why": "index_together is deprecated and later removed.",
+      "quote": "The Meta.index_together option is deprecated in favor of the indexes option.",
+      "lib": "django",
+      "found_in": "4.2",
+      "version_ok": true
+     },
+     {
+      "library": "Django",
+      "version": "5.0",
+      "risk": "high",
+      "action": "Audit datetime handling and set USE_TZ explicitly if you need the old behavior.",
+      "why": "The default timezone behavior flips in 5.0.",
+      "quote": "The default value of the USE_TZ setting is changed from False to True.",
+      "lib": "django",
+      "found_in": "5.0",
+      "version_ok": true
+     },
+     {
+      "library": "Django",
+      "version": "5.0",
+      "risk": "medium",
+      "action": "Check templates and tests that depend on table, paragraph, or list form rendering, and override FORM_RENDERER if needed.",
+      "why": "The default form and formset output changes to div-based rendering.",
+      "quote": "The default form and formset rendering style is changed to the div-based.",
+      "lib": "django",
+      "found_in": "5.0",
+      "version_ok": true
+     },
+     {
+      "library": "Django",
+      "version": "5.0",
+      "risk": "high",
+      "action": "Migrate timezone code from pytz to zoneinfo before 5.0, and handle the other 5.0 removals in the same pass.",
+      "why": "These 5.0 removals will break imports and settings.",
+      "quote": "Support for pytz timezones is removed.",
+      "lib": "django",
+      "found_in": "5.0",
+      "version_ok": true
+     },
+     {
+      "library": "Django",
+      "version": "5.1",
+      "risk": "high",
+      "action": "Move to Python 3.13 only once Django is at 5.1.3 or later.",
+      "why": "Django 5.0 supports only Python 3.10-3.12, so schedule Python 3.13 with Django 5.1.3+.",
+      "quote": "Django 5.1 supports Python 3.10, 3.11, 3.12, and 3.13 (as of 5.1.3).",
+      "lib": "django",
+      "found_in": "5.1",
+      "version_ok": true
+     },
+     {
+      "library": "Django",
+      "version": "5.1",
+      "risk": "medium",
+      "action": "Confirm Meta.index_together is gone from models and historical migrations.",
+      "why": "The deprecated option is removed in 5.1.",
+      "quote": "The model’s Meta.index_together option is removed.",
+      "lib": "django",
+      "found_in": "5.1",
+      "version_ok": true
+     },
+     {
+      "library": "Django",
+      "version": "5.1",
+      "risk": "medium",
+      "action": "Ensure every saved FileField value has a name.",
+      "why": "Saving a file without a name now raises FieldError.",
+      "quote": "FileField now raises a FieldError when saving a file without a name.",
+      "lib": "django",
+      "found_in": "5.1",
+      "version_ok": true
+     },
+     {
+      "library": "Django",
+      "version": "5.2",
+      "risk": "medium",
+      "action": "Verify MySQL collations and legacy utf8mb3 needs, setting utf8mb3 explicitly if required.",
+      "why": "The default MySQL connection character set changes in 5.2.",
+      "quote": "MySQL connections now default to using the utf8mb4 character set, instead of utf8, which is an alias for the deprecated character set utf8mb3.",
+      "lib": "django",
+      "found_in": "5.2",
+      "version_ok": true
+     },
+     {
+      "library": "Django",
+      "version": "5.2",
+      "risk": "medium",
+      "action": "Fix aggregate calls that pass the wrong number of arguments.",
+      "why": "Single-argument aggregates now raise TypeError instead of silently accepting bad calls.",
+      "quote": "Built-in aggregate functions accepting only one argument (Avg, Count, Max, Min, StdDev, Sum, and Variance) now raise TypeError when called with an incorrect number of arguments.",
+      "lib": "django",
+      "found_in": "5.2",
+      "version_ok": true
+     }
+    ],
+    "dropped": []
+   }
+  ]
+ },
+ "Pydantic v1 → v2 with FastAPI 0.95 → 0.115": {
+  "label": "Pydantic v1 → v2 with FastAPI 0.95 → 0.115",
+  "stack": [
+   {
+    "lib": "pydantic",
+    "from": "1.10.0",
+    "to": "2.10.0",
+    "name": "Pydantic"
+   },
+   {
+    "lib": "fastapi",
+    "from": "0.95.0",
+    "to": "0.115.0",
+    "name": "FastAPI"
+   }
+  ],
+  "pieces": [
+   {
+    "lib": "pydantic",
+    "name": "Pydantic",
+    "seconds": 84,
+    "tokens": 32915,
+    "summary": "This is a large upgrade from Pydantic 1.10.0 to 2.10.0, with many breaking API changes accumulated across the 2.x releases. The riskiest part is migrating core model configuration, validators, and BaseModel/ORM APIs while FastAPI is upgraded at the same time.",
+    "steps": [
+     {
+      "library": "Pydantic",
+      "version": "2.0",
+      "risk": "high",
+      "action": "Keep V1 and V2 models in separate modules and never pass one into the other.",
+      "why": "Mixing is unsupported and can fail during an incremental FastAPI upgrade.",
+      "quote": "Mixing of V1 and V2 models is not supported",
+      "lib": "pydantic",
+      "found_in": "2.0",
+      "version_ok": true
+     },
+     {
+      "library": "Pydantic",
+      "version": "2.0",
+      "risk": "high",
+      "action": "Install pydantic-settings and update BaseSettings imports to pydantic_settings.",
+      "why": "BaseSettings is no longer part of pydantic, so settings-heavy FastAPI services will fail to import otherwise.",
+      "quote": "BaseSettings, the base object for Pydantic settings management, has been moved to a separate package, pydantic-settings.",
+      "lib": "pydantic",
+      "found_in": "2.0",
+      "version_ok": true
+     },
+     {
+      "library": "Pydantic",
+      "version": "2.0",
+      "risk": "high",
+      "action": "Move each class Config block to model_config = ConfigDict(...) and rename removed keys.",
+      "why": "Config behavior and key names changed, and FastAPI request/response models commonly rely on this configuration.",
+      "quote": "In Pydantic V2, to specify config on a model, you should set a class attribute called model_config to be a dict",
+      "lib": "pydantic",
+      "found_in": "2.0",
+      "version_ok": true
+     },
+     {
+      "library": "Pydantic",
+      "version": "2.0",
+      "risk": "high",
+      "action": "Migrate @validator and @root_validator functions to @field_validator and @model_validator.",
+      "why": "The old decorators are deprecated and FastAPI validation behavior may change with the new signatures.",
+      "quote": "@validator and @root_validator are deprecated",
+      "lib": "pydantic",
+      "found_in": "2.0",
+      "version_ok": true
+     },
+     {
+      "library": "Pydantic",
+      "version": "2.0",
+      "risk": "medium",
+      "action": "Audit validators for raised TypeErrors and convert intended validation failures to ValidationError or PydanticCustomError.",
+      "why": "FastAPI may no longer turn validator TypeErrors into 422 validation responses.",
+      "quote": "TypeError is no longer converted to ValidationError in validators",
+      "lib": "pydantic",
+      "found_in": "2.0",
+      "version_ok": true
+     },
+     {
+      "library": "Pydantic",
+      "version": "2.0",
+      "risk": "high",
+      "action": "Replace GenericModel subclasses with BaseModel plus Generic[...].",
+      "why": "GenericModel has been removed and generic models are now built directly from BaseModel and Generic.",
+      "quote": "The pydantic.generics.GenericModel class is no longer necessary, and has been removed.",
+      "lib": "pydantic",
+      "found_in": "2.0",
+      "version_ok": true
+     },
+     {
+      "library": "Pydantic",
+      "version": "2.0",
+      "risk": "medium",
+      "action": "Replace calls to dict, json, parse_obj, and related V1 methods with model_dump, model_dump_json, model_validate, and other model_* methods.",
+      "why": "FastAPI response/request models and dependencies may call these methods directly.",
+      "quote": "Various method names have been changed; all non-deprecated BaseModel methods now have names matching either the format model_.* or __.*pydantic.*__.",
+      "lib": "pydantic",
+      "found_in": "2.0",
+      "version_ok": true
+     },
+     {
+      "library": "Pydantic",
+      "version": "2.0",
+      "risk": "medium",
+      "action": "Replace from_orm usage with model_validate and enable from_attributes where ORM objects are validated.",
+      "why": "FastAPI/ORM code often relies on from_orm, which is deprecated in V2.",
+      "quote": "The from_orm method has been deprecated; you can now just use model_validate",
+      "lib": "pydantic",
+      "found_in": "2.0",
+      "version_ok": true
+     },
+     {
+      "library": "Pydantic",
+      "version": "2.0",
+      "risk": "medium",
+      "action": "Replace removed Field options such as const, min_items, max_items, unique_items, allow_mutation, and regex with their V2 equivalents.",
+      "why": "These options no longer configure fields as they did in V1.",
+      "quote": "The following properties have been removed from or changed in Field:",
+      "lib": "pydantic",
+      "found_in": "2.0",
+      "version_ok": true
+     },
+     {
+      "library": "Pydantic",
+      "version": "2.0",
+      "risk": "high",
+      "action": "Add explicit defaults to Optional and Any fields where V1 supplied None implicitly.",
+      "why": "V2 makes Optional without a default required and Any without a default required.",
+      "quote": "fields annotated as Any no longer have a default value of None",
+      "lib": "pydantic",
+      "found_in": "2.0",
+      "version_ok": true
+     },
+     {
+      "library": "Pydantic",
+      "version": "2.0",
+      "risk": "medium",
+      "action": "Review union-typed fields and add Field(union_mode='left_to_right') where V1 left-to-right behavior is required.",
+      "why": "V2 smart-union matching can select a different member than V1.",
+      "quote": "To revert to the non-short-circuiting left-to-right behavior of V1, annotate the union with Field(union_mode='left_to_right').",
+      "lib": "pydantic",
+      "found_in": "2.0",
+      "version_ok": true
+     },
+     {
+      "library": "Pydantic",
+      "version": "2.0",
+      "risk": "medium",
+      "action": "Test string constraints for lookarounds and backreferences, and set regex_engine to use Python regex if needed.",
+      "why": "V2 defaults to Rust regex, which drops those features.",
+      "quote": "Pydantic V2 uses the Rust regex crate.",
+      "lib": "pydantic",
+      "found_in": "2.0",
+      "version_ok": true
+     },
+     {
+      "library": "Pydantic",
+      "version": "2.0",
+      "risk": "medium",
+      "action": "Rewrite custom types to implement __get_pydantic_core_schema__ and __get_pydantic_json_schema__ instead of V1 hooks.",
+      "why": "The V1 custom-type hooks are no longer the supported integration path.",
+      "quote": "__get_validators__ should be replaced with __get_pydantic_core_schema__.",
+      "lib": "pydantic",
+      "found_in": "2.0",
+      "version_ok": true
+     },
+     {
+      "library": "Pydantic",
+      "version": "2.0",
+      "risk": "medium",
+      "action": "Replace Constrained* classes with Annotated[type, Field(...)] and use StringConstraints for ConstrainedStr.",
+      "why": "Constrained* classes were removed in V2.",
+      "quote": "The Constrained* classes were removed, and you should replace them by Annotated[<type>, Field(...)]",
+      "lib": "pydantic",
+      "found_in": "2.0",
+      "version_ok": true
+     },
+     {
+      "library": "Pydantic",
+      "version": "2.0",
+      "risk": "medium",
+      "action": "Convert Url and Dsn values with str(...) wherever string APIs expect a str.",
+      "why": "V2 Url/Dsn types no longer inherit from str.",
+      "quote": "In Pydantic V2 these types are built on two new Url and MultiHostUrl classes using Annotated.",
+      "lib": "pydantic",
+      "found_in": "2.0",
+      "version_ok": true
+     }
+    ],
+    "dropped": []
+   },
+   {
+    "lib": "fastapi",
+    "name": "FastAPI",
+    "seconds": 40,
+    "tokens": 26713,
+    "summary": "This is a large upgrade spanning roughly 40 FastAPI releases (0.95.0 to 0.115.0) plus a simultaneous Pydantic 1.10 to 2.10 jump, so most of the work is the Pydantic v2 migration rather than any single FastAPI change. The riskiest parts are the Pydantic v2 code migration and the two breaking changes in dependency-with-yield behavior (0.106.0 and 0.110.0), which can silently change how resources are released and how exceptions propagate.",
+    "steps": [
+     {
+      "library": "FastAPI",
+      "version": "0.104.0",
+      "risk": "medium",
+      "action": "Confirm every app, container and CI job runs Python 3.8 or newer before upgrading.",
+      "why": "Python 3.7 support is dropped in this release, so anything still on 3.7 will fail.",
+      "quote": "Drop support for Python 3.7, require Python 3.8 or above.",
+      "lib": "fastapi",
+      "found_in": "0.104.0",
+      "version_ok": true
+     },
+     {
+      "library": "FastAPI",
+      "version": "0.100.0",
+      "risk": "high",
+      "action": "Migrate all Pydantic models and code to Pydantic v2 (run bump-pydantic, then review each change by hand) together with the Pydantic 1.10 to 2.10 upgrade.",
+      "why": "This release is the Pydantic v2 support release; it still supports v1, but the team is upgrading Pydantic to 2.10 at the same time, so the v2 migration must be done here.",
+      "quote": "The focus of this release is compatibility with Pydantic v1 and v2, to make sure your current apps keep working.",
+      "lib": "fastapi",
+      "found_in": "0.100.0",
+      "version_ok": true
+     },
+     {
+      "library": "FastAPI",
+      "version": "0.100.0",
+      "risk": "medium",
+      "action": "Replace every regex= argument in Path, Query, Header, Cookie, Body, Form and File with pattern=.",
+      "why": "The regex parameter is deprecated and replaced by pattern as part of the Pydantic v2 migration.",
+      "quote": "The parameter regex has been deprecated and replaced by pattern.",
+      "lib": "fastapi",
+      "found_in": "0.100.0",
+      "version_ok": true
+     },
+     {
+      "library": "FastAPI",
+      "version": "0.100.0",
+      "risk": "medium",
+      "action": "Move schema_extra from the inner Config class to json_schema_extra inside the new model_config dict.",
+      "why": "Pydantic v2 replaces the Config class with model_config, so old schema_extra settings are ignored.",
+      "quote": "The attribute schema_extra for the internal class Config has been replaced by the key json_schema_extra in the new model_config dict.",
+      "lib": "fastapi",
+      "found_in": "0.100.0",
+      "version_ok": true
+     },
+     {
+      "library": "FastAPI",
+      "version": "0.100.0",
+      "risk": "medium",
+      "action": "Import BaseSettings from pydantic_settings instead of from pydantic, and add pydantic-settings as a dependency.",
+      "why": "Pydantic Settings is now a separate optional package, so the old import will break under Pydantic v2.",
+      "quote": "To use settings you should now import from pydantic_settings import BaseSettings instead of importing from pydantic directly.",
+      "lib": "fastapi",
+      "found_in": "0.100.0",
+      "version_ok": true
+     },
+     {
+      "library": "FastAPI",
+      "version": "0.101.0",
+      "risk": "low",
+      "action": "Pin Pydantic to 2.1.1 or newer and exclude exactly 2.1.0 in the dependency constraints.",
+      "why": "Pydantic 2.1.0 is known to break FastAPI.",
+      "quote": "Do not allow Pydantic 2.1.0 that breaks (require 2.1.1).",
+      "lib": "fastapi",
+      "found_in": "0.101.0",
+      "version_ok": true
+     },
+     {
+      "library": "FastAPI",
+      "version": "0.99.0",
+      "risk": "medium",
+      "action": "Regenerate the OpenAPI schema, review the diff, and regenerate any generated clients before consumers pick them up.",
+      "why": "The schema moves to OpenAPI 3.1.0 with JSON Schema 2020-12, which changes the generated document and Swagger UI version.",
+      "quote": "Add support for OpenAPI 3.1.0.",
+      "lib": "fastapi",
+      "found_in": "0.99.0",
+      "version_ok": true
+     },
+     {
+      "library": "FastAPI",
+      "version": "0.95.2",
+      "risk": "medium",
+      "action": "Upgrade Starlette to >=0.27.0 (and later resolve to the version required by 0.115.0) as part of the dependency bump.",
+      "why": "This is a security release, so the older Starlette pin should not be kept.",
+      "quote": "Upgrade Starlette version to >=0.27.0 for a security release.",
+      "lib": "fastapi",
+      "found_in": "0.95.2",
+      "version_ok": true
+     },
+     {
+      "library": "FastAPI",
+      "version": "0.109.1",
+      "risk": "high",
+      "action": "Upgrade python-multipart to >=0.0.7 in every environment that accepts form data.",
+      "why": "Older versions are vulnerable to a ReDoS attack through the Content-Type header when parsing form data.",
+      "quote": "Upgrade minimum version of python-multipart to >=0.0.7 to fix a vulnerability when using form data with a ReDoS attack.",
+      "lib": "fastapi",
+      "found_in": "0.109.1",
+      "version_ok": true
+     },
+     {
+      "library": "FastAPI",
+      "version": "0.106.0",
+      "risk": "high",
+      "action": "Audit dependencies with yield that are used by background tasks and move their resource handling inside the background task itself.",
+      "why": "The exit code of yield dependencies now runs before the response is sent, so objects yielded by them are no longer valid inside background tasks.",
+      "quote": "Using resources from dependencies with yield in background tasks is no longer supported.",
+      "lib": "fastapi",
+      "found_in": "0.106.0",
+      "version_ok": true
+     },
+     {
+      "library": "FastAPI",
+      "version": "0.110.0",
+      "risk": "high",
+      "action": "Add an explicit raise after every except block inside dependencies with yield.",
+      "why": "Swallowing exceptions there now leaks memory on unhandled server errors, matching normal Python semantics.",
+      "quote": "This is a breaking change (and only slightly) if you used dependencies with yield, used except in those dependencies, and didn't raise again.",
+      "lib": "fastapi",
+      "found_in": "0.110.0",
+      "version_ok": true
+     },
+     {
+      "library": "FastAPI",
+      "version": "0.111.1",
+      "risk": "low",
+      "action": "Add orjson and ujson explicitly (or install fastapi[all]) if the code relies on them for response encoding.",
+      "why": "They were removed from the default dependencies, so code depending on them may stop working after a clean install.",
+      "quote": "Remove orjson and ujson from default dependencies.",
+      "lib": "fastapi",
+      "found_in": "0.111.1",
+      "version_ok": true
+     },
+     {
+      "library": "FastAPI",
+      "version": "0.112.0",
+      "risk": "medium",
+      "action": "Update install instructions and Dockerfiles to pip install \"fastapi[standard]\" and verify the fastapi CLI is available.",
+      "why": "The standard dependencies (Uvicorn, the CLI, etc.) are no longer installed by default with plain fastapi.",
+      "quote": "Before, you would install pip install fastapi, now you should include the standard optional dependencies",
+      "lib": "fastapi",
+      "found_in": "0.112.0",
+      "version_ok": true
+     }
+    ],
+    "dropped": []
+   }
+  ]
+ },
+ "SQLAlchemy 1.4 → 2.0 with Flask 2.2 → 3.1": {
+  "label": "SQLAlchemy 1.4 → 2.0 with Flask 2.2 → 3.1",
+  "stack": [
+   {
+    "lib": "sqlalchemy",
+    "from": "1.4.0",
+    "to": "2.0.36",
+    "name": "SQLAlchemy"
+   },
+   {
+    "lib": "flask",
+    "from": "2.2.0",
+    "to": "3.1.0",
+    "name": "Flask"
+   }
+  ],
+  "pieces": [
+   {
+    "lib": "sqlalchemy",
+    "name": "SQLAlchemy",
+    "seconds": 93,
+    "tokens": 106716,
+    "summary": "This is a large migration spanning the entire 1.4 minor series and the 2.0 major series, with many deprecations turning into removals and behavioral changes. The riskiest part is the 2.0 transaction and Session behavior change, especially autobegin, removal of autocommit/subtransactions, and cascade_backrefs, which must be coordinated with Flask-SQLAlchemy during the concurrent Flask 3.1 upgrade.",
+    "steps": [
+     {
+      "library": "SQLAlchemy",
+      "version": "1.4.46",
+      "risk": "medium",
+      "action": "Run the test suite with SQLALCHEMY_WARN_20 enabled and fix every 2.0 deprecation warning before moving to 2.0.",
+      "why": "The 1.4.46 uber warning surfaces the 2.0 deprecations that will become removals.",
+      "quote": "A new deprecation “uber warning” is now emitted at runtime the first time any SQLAlchemy 2.0 deprecation warning would normally be emitted",
+      "lib": "sqlalchemy",
+      "found_in": "1.4.46",
+      "version_ok": true
+     },
+     {
+      "library": "SQLAlchemy",
+      "version": "1.4.18",
+      "risk": "high",
+      "action": "Pin and test a Flask-SQLAlchemy release that supports SQLAlchemy 2.0 before upgrading Flask to 3.1.",
+      "why": "Flask-SQLAlchemy provides a custom Session subclass, and 1.4.18 changed how such subclasses are generated from the base Session class.",
+      "quote": "custom Session subclasses such as that used by Flask-SQLAlchemy don’t need to implement positional arguments",
+      "lib": "sqlalchemy",
+      "found_in": "1.4.18",
+      "version_ok": true
+     },
+     {
+      "library": "SQLAlchemy",
+      "version": "1.4.5",
+      "risk": "medium",
+      "action": "Set Dialect.supports_statement_cache explicitly on any custom dialect before relying on SQL caching.",
+      "why": "Without the flag SQLAlchemy disables caching for that dialect.",
+      "quote": "This flag now needs to be present directly on a dialect class in order for SQLAlchemy’s query cache to take effect for that dialect.",
+      "lib": "sqlalchemy",
+      "found_in": "1.4.5",
+      "version_ok": true
+     },
+     {
+      "library": "SQLAlchemy",
+      "version": "1.4.23",
+      "risk": "medium",
+      "action": "Replace uses of Select.froms with Select.get_final_froms() where the calculated FROM list is intended.",
+      "why": "The old accessor was renamed to signal that it performs full ORM compilation.",
+      "quote": "the Select.froms is renamed to Select.get_final_froms()",
+      "lib": "sqlalchemy",
+      "found_in": "1.4.23",
+      "version_ok": true
+     },
+     {
+      "library": "SQLAlchemy",
+      "version": "1.4.26",
+      "risk": "medium",
+      "action": "Stop passing Query objects to Session.execute() and execute the underlying select() instead.",
+      "why": "This usage emits a deprecation warning and is unsupported in 2.0.",
+      "quote": "Passing a Query object to Session.execute() is not the intended use of this object, and will now raise a deprecation warning.",
+      "lib": "sqlalchemy",
+      "found_in": "1.4.26",
+      "version_ok": true
+     },
+     {
+      "library": "SQLAlchemy",
+      "version": "1.4.49",
+      "risk": "medium",
+      "action": "Audit regexp_match() and regexp_replace() calls so flags and replacement expressions are plain Python strings.",
+      "why": "Flags now render as literal strings, and passing SQL expression constructs is a backwards-incompatible change.",
+      "quote": "These parameters should always be passed as plain Python strings and not as SQL expression constructs",
+      "lib": "sqlalchemy",
+      "found_in": "1.4.49",
+      "version_ok": true
+     },
+     {
+      "library": "SQLAlchemy",
+      "version": "1.4.53",
+      "risk": "medium",
+      "action": "Pin mypy below 1.11.0 or migrate the codebase to SQLAlchemy 2.0-style annotations.",
+      "why": "The deprecated mypy plugin no longer works fully with mypy 1.11.0.",
+      "quote": "The deprecated mypy plugin is no longer fully functional with the latest series of mypy 1.11.0",
+      "lib": "sqlalchemy",
+      "found_in": "1.4.53",
+      "version_ok": true
+     },
+     {
+      "library": "SQLAlchemy",
+      "version": "2.0.0",
+      "risk": "low",
+      "action": "Confirm the application and all dependencies run on Python 3.7 or newer.",
+      "why": "2.0 removes all Python 2 code and raises the minimum supported Python version.",
+      "quote": "removal of all Python 2 code, minimum version is now Python 3.7",
+      "lib": "sqlalchemy",
+      "found_in": "2.0.0",
+      "version_ok": true
+     },
+     {
+      "library": "SQLAlchemy",
+      "version": "2.0.0",
+      "risk": "high",
+      "action": "Rewrite transaction handling around autobegin and explicit commit/rollback, removing autocommit and subtransaction assumptions.",
+      "why": "Engine and Connection transaction semantics change fundamentally in 2.0.",
+      "quote": "Engine and Connection now use the new 2.0 style of working, which includes “autobegin”, library level autocommit removed, subtransactions and “branched” connections removed",
+      "lib": "sqlalchemy",
+      "found_in": "2.0.0",
+      "version_ok": true
+     },
+     {
+      "library": "SQLAlchemy",
+      "version": "2.0.0",
+      "risk": "high",
+      "action": "Remove Session(future=False) usage and adopt 2.0-style Session.begin/commit patterns throughout, including inherited Flask-SQLAlchemy session configuration.",
+      "why": "The future flag is no longer optional, and Flask-SQLAlchemy's Session subclass must follow the same 2.0 session patterns.",
+      "quote": "the Session.future parameter must always be set to True.",
+      "lib": "sqlalchemy",
+      "found_in": "2.0.0",
+      "version_ok": true
+     },
+     {
+      "library": "SQLAlchemy",
+      "version": "2.0.0",
+      "risk": "medium",
+      "action": "Replace string attribute names in loader options such as joinedload() and selectinload() with mapped attributes.",
+      "why": "Loader options no longer accept strings in 2.0.",
+      "quote": "Loader options no longer accept strings for attribute names.",
+      "lib": "sqlalchemy",
+      "found_in": "2.0.0",
+      "version_ok": true
+     },
+     {
+      "library": "SQLAlchemy",
+      "version": "2.0.0",
+      "risk": "medium",
+      "action": "Audit relationships that relied on save-update cascading from backrefs and add dependent objects to the Session explicitly.",
+      "why": "The backref cascade default is now False and no longer cascades save-update.",
+      "quote": "the relationship.cascade_backrefs parameter must now remain at its new default of False; the save-update cascade no longer cascades along a backref.",
+      "lib": "sqlalchemy",
+      "found_in": "2.0.0",
+      "version_ok": true
+     },
+     {
+      "library": "SQLAlchemy",
+      "version": "2.0.0",
+      "risk": "medium",
+      "action": "Update code that treats Row as a mapping to use Row._mapping or RowMapping instead.",
+      "why": "Row is now a named tuple without mapping behavior.",
+      "quote": "Row is fully a named tuple without “mapping” behavior, use RowMapping for “mapping” behavior",
+      "lib": "sqlalchemy",
+      "found_in": "2.0.0",
+      "version_ok": true
+     },
+     {
+      "library": "SQLAlchemy",
+      "version": "2.0.0",
+      "risk": "medium",
+      "action": "Rewrite legacy select([cols]) and some_table.select(...) calls using select(cols) and select_from().",
+      "why": "Legacy select forms are removed in 2.0.",
+      "quote": "Legacy forms of select() removed, including select([cols]), the “whereclause” and keyword parameters of some_table.select().",
+      "lib": "sqlalchemy",
+      "found_in": "2.0.0",
+      "version_ok": true
+     }
+    ],
+    "dropped": [
+     {
+      "library": "SQLAlchemy",
+      "version": "2.0.0",
+      "action": "Replace string-based relationship names in Query.join() with mapped attributes such as Class.attrname."
+     }
+    ]
+   },
+   {
+    "lib": "flask",
+    "name": "Flask",
+    "seconds": 76,
+    "tokens": 1634,
+    "summary": "This is a large multi-minor Flask upgrade from 2.2 to 3.1 with many deprecations turning into removals and several dependency-floor changes. The riskiest part is the 2.3.0 cleanup of deprecated APIs, especially context stacks, before_first_request, and JSON configuration; the provided notes contain nothing that changes the SQLAlchemy 1.4 to 2.0 upgrade.",
+    "steps": [
+     {
+      "library": "Flask",
+      "version": "2.2.3",
+      "risk": "medium",
+      "action": "Review and adjust .svg templates for autoescaping.",
+      "why": "Autoescaping is now on by default for .svg templates, which can change rendered output.",
+      "quote": "Autoescape is enabled by default for .svg template files.",
+      "lib": "flask",
+      "found_in": "2.2.3",
+      "version_ok": true
+     },
+     {
+      "library": "Flask",
+      "version": "2.3.0",
+      "risk": "high",
+      "action": "Update Werkzeug, Jinja2, itsdangerous, and click to the stated minimum versions.",
+      "why": "2.3.0 raises the dependency floors and may change behavior through those libraries.",
+      "quote": "Update minimum requirements to the latest versions: Werkzeug>=2.3.0, Jinja2>3.1.2, itsdangerous>=2.1.2, click>=8.1.3.",
+      "lib": "flask",
+      "found_in": "2.3.0",
+      "version_ok": true
+     },
+     {
+      "library": "Flask",
+      "version": "2.3.0",
+      "risk": "high",
+      "action": "Remove uses of FLASK_ENV, the ENV config key, and app.env.",
+      "why": "These are removed in 2.3.0 and will fail if referenced.",
+      "quote": "The FLASK_ENV environment variable, ENV config key, and app.env property are removed.",
+      "lib": "flask",
+      "found_in": "2.3.0",
+      "version_ok": true
+     },
+     {
+      "library": "Flask",
+      "version": "2.3.0",
+      "risk": "high",
+      "action": "Replace before_first_request and before_app_first_request with startup-time initialization.",
+      "why": "Both decorators are removed.",
+      "quote": "The app.before_first_request and bp.before_app_first_request decorators are removed.",
+      "lib": "flask",
+      "found_in": "2.3.0",
+      "version_ok": true
+     },
+     {
+      "library": "Flask",
+      "version": "2.3.0",
+      "risk": "high",
+      "action": "Replace json_encoder/json_decoder customizations with a supported JSON provider.",
+      "why": "The attributes and corresponding encoder/decoder classes are removed.",
+      "quote": "json_encoder and json_decoder attributes on app and blueprint, and the corresponding json.JSONEncoder and JSONDecoder classes, are removed.",
+      "lib": "flask",
+      "found_in": "2.3.0",
+      "version_ok": true
+     },
+     {
+      "library": "Flask",
+      "version": "2.3.0",
+      "risk": "high",
+      "action": "Remove legacy JSON_AS_ASCII, JSON_SORT_KEYS, JSONIFY_MIMETYPE, and JSONIFY_PRETTYPRINT_REGULAR settings.",
+      "why": "These config keys are removed.",
+      "quote": "The JSON_AS_ASCII, JSON_SORT_KEYS, JSONIFY_MIMETYPE, and JSONIFY_PRETTYPRINT_REGULAR config keys are removed.",
+      "lib": "flask",
+      "found_in": "2.3.0",
+      "version_ok": true
+     },
+     {
+      "library": "Flask",
+      "version": "2.3.0",
+      "risk": "high",
+      "action": "Stop calling push/pop on _app_ctx_stack and _request_ctx_stack.",
+      "why": "Those methods are removed.",
+      "quote": "The push and pop methods of the deprecated _app_ctx_stack and _request_ctx_stack objects are removed.",
+      "lib": "flask",
+      "found_in": "2.3.0",
+      "version_ok": true
+     },
+     {
+      "library": "Flask",
+      "version": "2.3.0",
+      "risk": "medium",
+      "action": "Import escape and Markup from markupsafe instead of flask.",
+      "why": "The Flask import is deprecated and later removed with deprecated code.",
+      "quote": "Importing escape and Markup from flask is deprecated. Import them directly from markupsafe instead.",
+      "lib": "flask",
+      "found_in": "2.3.0",
+      "version_ok": true
+     },
+     {
+      "library": "Flask",
+      "version": "2.3.0",
+      "risk": "medium",
+      "action": "Move blueprint setup calls before blueprint registration.",
+      "why": "Setup after registration is now an error.",
+      "quote": "Calling setup methods on blueprints after registration is an error instead of a warning.",
+      "lib": "flask",
+      "found_in": "2.3.0",
+      "version_ok": true
+     },
+     {
+      "library": "Flask",
+      "version": "2.3.0",
+      "risk": "medium",
+      "action": "Set SESSION_COOKIE_DOMAIN explicitly if you relied on the SERVER_NAME fallback.",
+      "why": "The fallback is removed and changes cookie matching.",
+      "quote": "SESSION_COOKIE_DOMAIN does not fall back to SERVER_NAME.",
+      "lib": "flask",
+      "found_in": "2.3.0",
+      "version_ok": true
+     },
+     {
+      "library": "Flask",
+      "version": "3.0.0",
+      "risk": "high",
+      "action": "Upgrade Werkzeug to at least 3.0.0 before running Flask 3.0.",
+      "why": "Flask 3.0.0 requires Werkzeug 3.0.0 or newer.",
+      "quote": "Require Werkzeug >= 3.0.0.",
+      "lib": "flask",
+      "found_in": "3.0.0",
+      "version_ok": true
+     },
+     {
+      "library": "Flask",
+      "version": "3.1.0",
+      "risk": "high",
+      "action": "Ensure the runtime is Python 3.9 or newer.",
+      "why": "3.1.0 drops Python 3.8.",
+      "quote": "Drop support for Python 3.8.",
+      "lib": "flask",
+      "found_in": "3.1.0",
+      "version_ok": true
+     },
+     {
+      "library": "Flask",
+      "version": "3.1.0",
+      "risk": "high",
+      "action": "Update Werkzeug, ItsDangerous, and Blinker to the stated minimum versions.",
+      "why": "3.1.0 raises these dependency floors.",
+      "quote": "Update minimum dependency versions to latest feature releases. Werkzeug >= 3.1, ItsDangerous >= 2.2, Blinker >= 1.9.",
+      "lib": "flask",
+      "found_in": "3.1.0",
+      "version_ok": true
+     },
+     {
+      "library": "Flask",
+      "version": "3.1.0",
+      "risk": "high",
+      "action": "Stop using SERVER_NAME to restrict requests; apply host restrictions through routing or trusted hosts.",
+      "why": "Setting SERVER_NAME no longer limits requests to that domain.",
+      "quote": "Setting SERVER_NAME no longer restricts requests to only that domain.",
+      "lib": "flask",
+      "found_in": "3.1.0",
+      "version_ok": true
+     },
+     {
+      "library": "Flask",
+      "version": "3.1.0",
+      "risk": "medium",
+      "action": "Configure TRUSTED_HOSTS or Request.trusted_hosts for host validation.",
+      "why": "Host trust is now checked during routing.",
+      "quote": "Request.trusted_hosts is checked during routing, and can be set through the TRUSTED_HOSTS config.",
+      "lib": "flask",
+      "found_in": "3.1.0",
+      "version_ok": true
+     }
+    ],
+    "dropped": []
+   }
+  ]
+ }
+}

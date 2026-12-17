@@ -2,7 +2,11 @@
 
 **Upgrade your whole stack without reading the release notes yourself.**
 
-Pick the libraries you run, the versions you're on and the versions you want. Bump sends every release note in between, for every library at once, to **SubQ Savant in a single request**. It gets back an ordered upgrade checklist. Every step carries the exact line from the official notes, and Bump checks that line word for word before showing it.
+| 767 | 806K | 1 | 64 of 68 |
+|---|---|---|---|
+| versions of official release notes, 9 libraries | tokens of notes on file | Savant request per plan, up to 1.2M tokens | plan steps verified word for word across 5 saved plans |
+
+Pick the libraries you run, the versions you're on and the versions you want, or paste your `requirements.txt`, `pyproject.toml` or `package.json` and Bump fills them in (the file is read in your browser and never uploaded). Bump sends every release note in between, for every library at once, to **SubQ Savant in a single request**. It gets back an ordered upgrade checklist. Every step carries the exact line from the official notes, and Bump checks that line word for word before showing it.
 
 Live site: https://bump-savant.vercel.app
 
@@ -19,7 +23,7 @@ The worst breaks happen **where libraries meet**:
 - Django 5.0 drops Python 3.8 and 3.9.
 - pandas 2.x raises its NumPy floor.
 
-A tool that reads one library at a time can't see these links. Neither can a tool that chops the notes into chunks and searches them.
+These links are scattered across different libraries' notes, so you only catch them if you read everything.
 
 ## How Bump solves it
 
@@ -31,7 +35,19 @@ A tool that reads one library at a time can't see these links. Neither can a too
 
 ## Why this needs Savant's long context
 
-The checklist's order comes from reading all the libraries together. Chunk-and-search would find single changes but lose the cross-library constraints, which are the part that actually breaks upgrades. Savant takes a stack's full range in one go, so nothing gets cut out.
+The checklist's order comes from reading all the libraries together. Savant takes a stack's full range in one go, so nothing gets cut out.
+
+## What we tested
+
+We checked whether one big read actually beats asking Savant about each library separately. For three saved stacks we ran each library on its own, giving it only its own notes but telling it about the rest of the stack (`pipeline/pieces.js`, results in `data/experiments/pieces.json`).
+
+| Stack | One request | One library at a time |
+|---|---|---|
+| Django + Python | 10 steps, one list | 15 + 14 = 29 steps, two lists |
+| Pydantic + FastAPI | 14 steps, one list | 15 + 13 = 28 steps, two lists |
+| SQLAlchemy + Flask | 14 steps, one list | 14 + 15 = 29 steps, two lists |
+
+Honest result: the per-library runs found the big cross-library rules too (for example "move to Python 3.13 only once Django is at 5.1.3"), because the notes mention them. One even caught something the single read left out: Pydantic 2.1.0 breaks FastAPI. What they don't give you is a plan. You get two long lists that repeat each other (the `BaseSettings` move shows up in both Pydantic and FastAPI lists), with no shared order, and you merge them yourself. The single read gives you one short checklist in the order to do it.
 
 ## Under the hood
 
