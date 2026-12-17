@@ -55,7 +55,7 @@ The React run shows the check working: Savant gave 15 steps, 4 quotes weren't fo
 
 - **Saved plans** load instantly on the site.
 - **Live runs** take about 1 to 3 minutes. Most of that is Savant thinking, not reading.
-- The shared key allows a few runs per visitor each hour. Paste your own SubQ key under "Use your own SubQ key" for more. The key goes with that one request and is never stored.
+- Each visitor gets a few live runs per hour. The server holds the SubQ key, so nobody has to bring one.
 
 ![Mobile](docs/img/mobile.png)
 

@@ -36,7 +36,7 @@ async function savant(input, key) {
   let out = '';
   for (let attempt = 0; attempt < 3 && !out.trim(); attempt++) {
     const r = await fetch(API, { method: 'POST', headers, body: JSON.stringify({ model: MODEL, input, reasoning: { effort: 'low' }, max_output_tokens: 16000 * (attempt + 1), stream: true }) });
-    if (!r.ok) { const e = await r.text(); if (r.status === 429 && attempt < 2) { await new Promise(s => setTimeout(s, 15000)); continue; } throw new Error(r.status === 401 ? 'That key was not accepted by SubQ.' : 'Savant said ' + r.status + ': ' + e.slice(0, 160)); }
+    if (!r.ok) { const e = await r.text(); if (r.status === 429 && attempt < 2) { await new Promise(s => setTimeout(s, 15000)); continue; } throw new Error(r.status === 401 ? 'Savant did not accept the server key.' : 'Savant said ' + r.status + ': ' + e.slice(0, 160)); }
     const dec = new TextDecoder(); let buf = '';
     for await (const chunk of r.body) {
       buf += dec.decode(chunk, { stream: true }); let i;
@@ -79,19 +79,16 @@ module.exports = async (req, res) => {
   const tokens = Math.round(text.length / 4);
   if (tokens < 200) return fail('No release notes found in that range.');
   if (tokens > MAX_TOKENS) return fail(`That range is ${Math.round(tokens / 1000)}K tokens; narrow it to under ${MAX_TOKENS / 1000}K.`);
-  const own = typeof b.key === 'string' && /^sk-[\w-]{10,}$/.test(b.key.trim()) ? b.key.trim() : '';
   const ip = String(req.headers['x-forwarded-for'] || 'x').split(',')[0].trim();
   const now = Date.now(), list = (hits.get(ip) || []).filter(t => now - t < 3600e3);
-  if (!own) {
-    if (list.length >= PER_HOUR) return fail('Hourly limit reached for this visitor. Paste your own SubQ key under "Use your own key" to continue.', 429);
-    if (active >= MAX_ACTIVE) return fail('Savant is busy with other visitors. Try again in a minute, or open one of the saved plans.', 429);
-  }
+  if (list.length >= PER_HOUR) return fail('You have used your live runs for this hour. The saved plans above are still open, or try again later.', 429);
+  if (active >= MAX_ACTIVE) return fail('Savant is busy with other visitors. Try again in a minute, or open one of the saved plans.', 429);
   list.push(now); hits.set(ip, list); active++;
   const t0 = Date.now();
   res.write(JSON.stringify({ start: true, tokens, versions: Object.values(blocks).reduce((a, r) => a + r.length, 0) }) + '\n');
   const hb = setInterval(() => res.write(JSON.stringify({ wait: Math.round((Date.now() - t0) / 1000) }) + '\n'), 4000);
   try {
-    const out = await savant(prompt(stack, text), own || process.env.SUBQ_API_KEY);
+    const out = await savant(prompt(stack, text), process.env.SUBQ_API_KEY);
     clearInterval(hb);
     const m = out.match(/\{[\s\S]*\}/);
     if (!m) throw new Error('Savant did not return a plan in time. Try a smaller range.');
