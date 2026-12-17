@@ -6,7 +6,7 @@ Pick the libraries you run, the versions you're on and the versions you want. Bu
 
 Live site: https://bump-savant.vercel.app
 
-Demo video (1:25, with narration): [docs/demo.mp4](docs/demo.mp4)
+Demo video (1:57, with narration): [docs/demo.mp4](docs/demo.mp4)
 
 ![Bump home](docs/img/home.png)
 
@@ -32,6 +32,12 @@ A tool that reads one library at a time can't see these links. Neither can a too
 ## Why this needs Savant's long context
 
 The checklist's order comes from reading all the libraries together. Chunk-and-search would find single changes but lose the cross-library constraints, which are the part that actually breaks upgrades. Savant takes a stack's full range in one go, so nothing gets cut out.
+
+## Under the hood
+
+![Under the hood](docs/img/hood.png)
+
+The site shows the whole pipeline with real numbers: how much of each library's notes we hold, and how long each saved plan took. One thing we learned is that answer time barely depends on input size. React 17 → 19 was 18K tokens and took 147 s, while Django + Python was 146K tokens and took 88 s. The wait is Savant thinking, not reading.
 
 ## Results from the saved plans
 

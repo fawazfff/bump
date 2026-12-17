@@ -9,66 +9,119 @@
 <meta property="og:description" content="Every release note between your versions, for every library, read in one Savant request. Ordered checklist, every quote checked.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#0f1720; --ink2:#3d4a57; --ink3:#5f6b77; --line:#dde3ea; --soft:#f3f6f9; --bg:#ffffff;
-  --go:#0b7a4b; --go-ink:#ffffff; --hi:#b3261e; --med:#8a5a00; --low:#3d4a57;
-  --r:10px; --max:1080px;
+  --bg:#f6f5fa; --ink:#14141c; --ink2:#454656; --ink3:#6b6c7c; --line:#e3e2ec; --soft:#efeef6; --card:#ffffff;
+  --navy:#1f2a44; --go:#2f6b4f; --hi:#b3261e; --med:#8a5a00; --low:#454656; --max:1120px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-h1,h2,h3{font-family:"Schibsted Grotesk",system-ui,sans-serif;line-height:1.12;letter-spacing:-.015em;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Geist",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3{margin:0;font-weight:500;letter-spacing:-.02em;line-height:1.1}
+.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.01em}
 a{color:var(--ink);text-underline-offset:3px}
-a:hover{color:var(--go)}
-code,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.92em}
-:focus-visible{outline:3px solid var(--go);outline-offset:2px;border-radius:4px}
+a:hover{color:var(--navy)}
+code,.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:.9em}
+:focus-visible{outline:3px solid #5a6fd6;outline-offset:2px;border-radius:6px}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
 .skip{position:absolute;left:-999px}.skip:focus{left:16px;top:12px;background:#fff;padding:8px 12px;z-index:9}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-header.top{border-bottom:1px solid var(--line)}
-header.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:16px}
-.logo{min-height:44px;display:flex;align-items:center;gap:10px;font:800 22px "Schibsted Grotesk",sans-serif;text-decoration:none;letter-spacing:-.02em}
-.logo svg{display:block}
-nav.links{display:flex;gap:4px}
-nav.links a{text-decoration:none;color:var(--ink2);padding:10px 12px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center;font-weight:500}
-nav.links a:hover{background:var(--soft);color:var(--ink)}
-@media (max-width:620px){nav.links a.opt{display:none}}
+/* soft colour fields behind the hero (Darwin-style) */
+.fields{position:absolute;inset:0 0 auto 0;height:1100px;overflow:hidden;pointer-events:none;z-index:0}
+.fields i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.75}
+.fields .f1{width:520px;height:420px;left:-140px;top:-120px;background:#f2d7ee}
+.fields .f2{width:560px;height:480px;right:-160px;top:40px;background:#d4e4fb}
+.fields .f3{width:460px;height:360px;left:38%;top:520px;background:#e4dcfb}
+.grid-lines{position:absolute;left:50%;top:560px;width:980px;height:420px;transform:translateX(-50%);
+  background-image:linear-gradient(#e2e1ec 1px,transparent 1px),linear-gradient(90deg,#e2e1ec 1px,transparent 1px);background-size:122px 105px;
+  -webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 72%);mask-image:radial-gradient(ellipse at center,#000 30%,transparent 72%);opacity:.8}
+.page{position:relative;z-index:1;overflow-x:clip}
 
-.hero{padding:48px 0 8px}
-.hero h1{font-size:clamp(34px,4.6vw,54px);font-weight:800;max-width:20ch}
-.hero p.lede{font-size:clamp(17px,2vw,20px);color:var(--ink2);max-width:60ch;margin:20px 0 0}
-.facts{display:flex;flex-wrap:wrap;gap:12px 28px;margin:24px 0 0;padding:0;list-style:none}
-.facts li{display:flex;flex-direction:column}
-.facts b{font:700 26px "Schibsted Grotesk",sans-serif;letter-spacing:-.02em}
-.facts span{color:var(--ink3);font-size:14px}
+/* nav */
+header.top{position:relative;z-index:5}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:84px;gap:16px}
+.logo{display:flex;align-items:center;gap:9px;font:600 20px "Geist",sans-serif;text-decoration:none;letter-spacing:-.02em;min-height:44px}
+.pill-nav{display:flex;gap:2px;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:0 1px 2px rgba(20,20,40,.04),0 6px 20px -12px rgba(20,20,40,.2)}
+.pill-nav a{text-decoration:none;color:var(--ink2);font-size:15px;padding:8px 16px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+.pill-nav a:hover{background:var(--soft);color:var(--ink)}
+.btn-dark{background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;min-height:44px;display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:500;font-size:15px;border:0;cursor:pointer}
+.btn-dark:hover{background:#2a2a36;color:#fff}
+@media (max-width:760px){.pill-nav{display:none}}
+
+/* hero */
+.hero{text-align:center;padding:40px 0 0;position:relative}
+.hero h1{font-size:clamp(46px,7.6vw,96px);line-height:.98}
+.hero h1 em{font-style:italic}
+.hero .lede{font-size:clamp(17px,1.9vw,19px);color:var(--ink3);max-width:560px;margin:22px auto 0}
+.cta{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin-top:28px}
+.btn-navy{background:var(--navy);color:#fff;border-radius:999px;padding:12px 22px;min-height:48px;display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:500;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 4px rgba(31,42,68,.08),0 10px 24px -12px rgba(31,42,68,.6)}
+.btn-navy:hover{background:#2a3858;color:#fff}
+.btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:11px 20px;min-height:48px;display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:500}
+.btn-ghost:hover{border-color:#c9c8d6;color:var(--ink)}
+.libs-row{display:flex;align-items:center;gap:10px;color:var(--ink3);font-size:14px}
+.libs-row .dots{display:flex}
+.libs-row .dots span{width:30px;height:30px;border-radius:50%;border:2px solid var(--bg);margin-left:-8px;display:grid;place-items:center;font:600 10px "Geist Mono",monospace;color:#fff}
+.libs-row .dots span:first-child{margin-left:0}
+
+/* the stage: fanned release notes + floating cards */
+.stage{position:relative;height:520px;margin:34px auto 0;max-width:1000px}
+.fan{position:absolute;left:50%;top:40px;width:0;height:0;perspective:1400px}
+.sheet{position:absolute;width:190px;height:250px;left:-95px;top:0;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 40px -24px rgba(30,30,60,.35);padding:16px;text-align:left;transform-origin:50% 900px;overflow:hidden}
+.sheet b{display:block;font:500 13px "Geist Mono",monospace;color:var(--ink)}
+.sheet small{display:block;color:var(--ink3);font-size:12px;margin-top:2px}
+.sheet .ln{height:7px;border-radius:4px;background:var(--soft);margin-top:10px}
+.sheet .ln.s{width:62%}.sheet .ln.m{width:84%}
+.sheet .hl{background:#dfe7fb}
+.core{position:absolute;left:50%;top:150px;transform:translateX(-50%);width:min(420px,88vw);background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:22px;padding:20px 22px;text-align:left;box-shadow:0 30px 60px -30px rgba(30,30,70,.45)}
+.core h3{font:500 15px "Geist",sans-serif;color:var(--ink3);margin-bottom:10px;letter-spacing:0}
+.core li{list-style:none;display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--soft);font-size:14.5px;line-height:1.4}
+.core ul{margin:0;padding:0}
+.core .bx{flex:0 0 18px;height:18px;border-radius:5px;border:1.5px solid #b9b8c8;margin-top:1px}
+.core .bx.on{background:var(--navy);border-color:var(--navy);position:relative}
+.core .bx.on::after{content:"";position:absolute;left:5px;top:1.5px;width:4px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.core .tg{font:500 11.5px "Geist Mono",monospace;color:var(--ink3);background:var(--soft);border-radius:6px;padding:1px 6px;margin-left:auto;white-space:nowrap}
+.float{position:absolute;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:18px;padding:14px 16px;text-align:left;box-shadow:0 18px 40px -22px rgba(30,30,70,.4);font-size:14px;max-width:240px}
+.float b{display:block;font-weight:500;font-size:15px;color:var(--ink)}
+.float span{color:var(--ink3)}
+.float .ico{width:34px;height:34px;border-radius:10px;background:var(--soft);display:grid;place-items:center;margin-bottom:10px}
+.fl1{left:0;top:40px;transform:rotate(-3deg)}
+.fl2{right:0;top:90px;transform:rotate(4deg)}
+.fl3{left:40px;bottom:30px;transform:rotate(-2deg);width:220px}
+.fl4{right:30px;bottom:50px}
+.meter-mini{height:6px;background:var(--soft);border-radius:3px;margin-top:10px;overflow:hidden}
+.meter-mini i{display:block;height:100%;width:72%;background:#3d55c9;border-radius:3px}
+.wires{position:absolute;inset:0;pointer-events:none}
+.floaty{animation:floaty 7s ease-in-out infinite}
+.floaty.d2{animation-delay:-2.3s}.floaty.d3{animation-delay:-4.1s}
+@keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@media (max-width:900px){.fl1,.fl2{display:none}.fl3{left:0}.fl4{right:0}}
+@media (max-width:620px){.stage{height:470px}.fl3,.fl4{display:none}.sheet{width:150px;height:200px;left:-75px}}
 
 /* tool */
-.tool{border:1px solid var(--line);border-radius:14px;padding:24px;margin:24px 0 0;background:#fff;box-shadow:0 1px 0 rgba(15,23,32,.04),0 8px 24px -16px rgba(15,23,32,.18)}
-.tool h2{font-size:22px}
-.tool .sub{color:var(--ink3);margin:6px 0 18px;font-size:15px}
+.tool{border:1px solid var(--line);border-radius:24px;padding:26px;margin:40px 0 0;background:var(--card);box-shadow:0 1px 0 rgba(20,20,40,.03),0 24px 48px -32px rgba(20,20,60,.35)}
+.tool h2{font-size:34px}
+.tool .sub{color:var(--ink3);margin:6px 0 20px;font-size:15px}
 .rows{display:flex;flex-direction:column;gap:10px}
 .row{display:grid;grid-template-columns:minmax(130px,1.3fr) minmax(90px,1fr) 22px minmax(90px,1fr) 44px;gap:10px;align-items:end}
 .row label{display:block;font-size:13px;color:var(--ink3);margin-bottom:4px;font-weight:500}
 .row .arrow{color:var(--ink3);text-align:center;padding-bottom:12px}
-select,input[type=password],input[type=text]{width:100%;min-height:44px;border:1px solid #c5ced8;border-radius:8px;padding:8px 10px;font:inherit;background:#fff;color:var(--ink)}
-select:hover,input:hover{border-color:#9aa7b4}
-.icon-btn{width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;color:var(--ink3);display:grid;place-items:center}
+select,input[type=password],input[type=text]{width:100%;min-height:44px;border:1px solid #d3d2df;border-radius:12px;padding:8px 12px;font:inherit;background:#fff;color:var(--ink)}
+select:hover,input:hover{border-color:#a9a8ba}
+.icon-btn{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;color:var(--ink3);display:grid;place-items:center}
 .icon-btn:hover{color:var(--hi);border-color:#e3b5b1}
 @media (max-width:640px){
-  .row{grid-template-columns:1fr 1fr 44px;padding:12px;border:1px solid var(--line);border-radius:10px}
-  .row .f-lib{grid-column:1 / 3}
-  .row .arrow{display:none}
-  .row .f-from{grid-column:1}.row .f-to{grid-column:2}
-  .row .icon-btn{grid-column:3;grid-row:1}
+  .row{grid-template-columns:1fr 1fr 44px;padding:12px;border:1px solid var(--line);border-radius:14px}
+  .row .f-lib{grid-column:1 / 3}.row .arrow{display:none}
+  .row .f-from{grid-column:1}.row .f-to{grid-column:2}.row .icon-btn{grid-column:3;grid-row:1}
 }
 .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}
-.btn{min-height:44px;padding:10px 18px;border-radius:8px;border:1px solid #c5ced8;background:#fff;color:var(--ink);font:600 15px "IBM Plex Sans",sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn{min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid #d3d2df;background:#fff;color:var(--ink);font:500 15px "Geist",sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
 .btn:hover{border-color:var(--ink3);color:var(--ink)}
-.btn.go{background:var(--go);color:var(--go-ink);border-color:var(--go)}
-.btn.go:hover{background:#086a40;color:#fff}
+.btn.go{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn.go:hover{background:#2a3858;color:#fff}
 .btn[disabled]{opacity:.55;cursor:not-allowed}
 .meter{margin-left:auto;font-size:14px;color:var(--ink3);text-align:right}
 .meter b{color:var(--ink);font-weight:600}
@@ -79,114 +132,170 @@ details.key summary{cursor:pointer;color:var(--ink2);min-height:44px;display:inl
 details.key .kbox{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
 details.key input{max-width:360px}
 details.key p{color:var(--ink3);font-size:14px;margin:8px 0 0;max-width:62ch}
-
 .examples{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
-.examples h3{font:600 15px "IBM Plex Sans",sans-serif;color:var(--ink2);margin-bottom:10px}
+.examples h3{font:500 15px "Geist",sans-serif;color:var(--ink2);margin-bottom:10px;letter-spacing:0}
 .ex-list{display:flex;flex-wrap:wrap;gap:8px}
-.ex{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font:500 14px "IBM Plex Sans",sans-serif;color:var(--ink);text-align:left}
-.ex:hover{border-color:#9aa7b4;background:#fff}
+.ex{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font:500 14px "Geist",sans-serif;color:var(--ink);text-align:left}
+.ex:hover{border-color:#b9b8c8;background:#fff}
 .ex[aria-pressed=true]{border-color:var(--ink);background:#fff;box-shadow:inset 0 0 0 1px var(--ink)}
-
-/* status */
-.status{margin-top:18px;padding:14px 16px;border-radius:var(--r);background:var(--soft);font-size:15px;display:none}
+.status{margin-top:18px;padding:14px 16px;border-radius:14px;background:var(--soft);font-size:15px;display:none}
 .status.on{display:block}
 .status.err{background:#fdf0ef;color:#7d1a14}
-.status .t{font-family:"IBM Plex Mono",monospace;font-weight:500}
+.status .t{font-family:"Geist Mono",monospace;font-weight:500}
 .bar{height:4px;background:var(--line);border-radius:4px;margin-top:10px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--go);transition:width .35s ease}
+.bar i{display:block;height:100%;width:0;background:var(--navy);transition:width .35s ease}
 
 /* plan */
-#plan{padding:40px 0 8px;display:none}
+#plan{padding:48px 0 8px;display:none}
 #plan.on{display:block;animation:rise .32s ease-out both}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .plan-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
-.plan-head h2{font-size:clamp(24px,3vw,34px);max-width:32ch}
+.plan-head h2{font-size:clamp(28px,3.6vw,44px);max-width:30ch}
 .plan-summary{font-size:18px;color:var(--ink2);max-width:70ch;margin:14px 0 0}
 .meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin:16px 0 0;font-size:14px;color:var(--ink3)}
 .meta b{color:var(--ink);font-weight:600}
 .progress{font-size:14px;color:var(--ink3);margin-top:22px}
-ol.steps{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
-.step{display:grid;grid-template-columns:44px 1fr;gap:6px 12px;padding:18px 0;border-bottom:1px solid var(--line)}
+ol.steps{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:6px 12px;padding:16px 18px 10px 10px;background:#fff;border:1px solid var(--line);border-radius:18px}
 .step .chk{width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
-.step .chk input{width:22px;height:22px;accent-color:var(--go);cursor:pointer;margin:0}
+.step .chk input{width:22px;height:22px;accent-color:var(--navy);cursor:pointer;margin:0}
 .step .body{min-width:0}
 .tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
-.tag{font-family:"IBM Plex Mono",monospace;font-weight:500;color:var(--ink2);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.tag{font-family:"Geist Mono",monospace;font-weight:500;color:var(--ink2);background:var(--soft);border-radius:8px;padding:2px 8px}
 .risk{font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
-.risk::before{content:"";width:9px;height:9px;border-radius:2px;background:currentColor}
+.risk::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
 .risk.high{color:var(--hi)}.risk.medium{color:var(--med)}.risk.low{color:var(--low)}
-.step .act{font-size:17px;font-weight:600;margin:6px 0 2px;line-height:1.45}
+.step .act{font-size:17px;font-weight:500;margin:6px 0 2px;line-height:1.45}
 .step .why{color:var(--ink2);margin:0}
-.step.done .act{text-decoration:line-through;text-decoration-color:#9aa7b4;color:var(--ink3)}
-.step details{margin-top:8px}
+.step.done .act{text-decoration:line-through;text-decoration-color:#9a99ab;color:var(--ink3)}
+.step details{margin-top:4px}
 .step summary{cursor:pointer;color:var(--ink3);font-size:14px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
 .step summary:hover{color:var(--ink)}
-blockquote.q{margin:4px 0 0;padding:12px 14px;background:var(--soft);border-radius:8px;font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
-.q-src{font-size:13px;color:var(--ink3);margin-top:6px}
+blockquote.q{margin:4px 0 0;padding:12px 14px;background:var(--soft);border-radius:12px;font-family:"Geist Mono",monospace;font-size:13.5px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
+.q-src{font-size:13px;color:var(--ink3);margin:6px 0 6px}
 .check{color:var(--go);font-weight:600}
 .dropped{margin-top:18px;font-size:14px;color:var(--ink3)}
 .plan-actions{display:flex;gap:10px;flex-wrap:wrap}
 
 /* sections */
-section.band{padding:64px 0;border-top:1px solid var(--line)}
-section.band h2{font-size:clamp(26px,3.4vw,38px);max-width:20ch}
-.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:28px}
-.cols h3{font-size:19px;margin-bottom:6px}
-.cols p{color:var(--ink2);margin:0}
-@media (max-width:820px){.cols{grid-template-columns:1fr}}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;margin-top:24px}
-@media (max-width:820px){.split{grid-template-columns:1fr}}
-.split p{color:var(--ink2);margin:0 0 14px;max-width:58ch}
-.compare{border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
-.compare div{padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:12px;border-bottom:1px solid var(--line)}
+section.band{padding:88px 0;position:relative}
+.band h2{font-size:clamp(34px,4.6vw,58px);max-width:18ch}
+.band h2 em{font-style:italic}
+.band .intro{color:var(--ink3);font-size:18px;max-width:60ch;margin:14px 0 0}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
+.cards3>div{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px}
+.cards3 h3{font-size:20px;margin:12px 0 6px;font-weight:500}
+.cards3 p{color:var(--ink2);margin:0}
+.cards3 .ico{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center}
+@media (max-width:860px){.cards3{grid-template-columns:1fr}}
+
+/* under the hood */
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:34px;counter-reset:p}
+.pipe>div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;position:relative}
+.pipe>div:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:8px;height:1px;background:#b9b8c8}
+.pipe b{display:block;font-weight:500;font-size:15px;margin-top:8px}
+.pipe code{display:inline-block;font-size:12px;color:var(--ink2);background:var(--soft);border-radius:6px;padding:1px 6px}
+.pipe p{margin:6px 0 0;color:var(--ink3);font-size:13.5px;line-height:1.45}
+@media (max-width:900px){.pipe{grid-template-columns:1fr 1fr}.pipe>div::after{display:none}}
+@media (max-width:520px){.pipe{grid-template-columns:1fr}}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media (max-width:860px){.charts{grid-template-columns:1fr}}
+.chart{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px}
+.chart h3{font-size:18px;font-weight:500}
+.chart p.k{margin:4px 0 16px;color:var(--ink3);font-size:14px}
+.hbar{display:grid;grid-template-columns:96px 1fr 64px;gap:10px;align-items:center;font-size:14px;padding:5px 0;position:relative}
+.hbar .nm{color:var(--ink2)}
+.hbar .tr{height:14px;background:transparent;border-radius:0}
+.hbar .tr i{display:block;height:14px;border-radius:0 4px 4px 0;background:#3d55c9}
+.hbar .v{font:500 12.5px "Geist Mono",monospace;color:var(--ink2);text-align:right}
+.hbar:hover .tr i{background:#2c3fa3}
+.hbar .tip{position:absolute;left:106px;top:-30px;background:var(--ink);color:#fff;font-size:12.5px;padding:4px 8px;border-radius:6px;white-space:nowrap;display:none;z-index:2}
+.hbar:hover .tip{display:block}
+.code{background:#16161f;color:#e7e6f2;border-radius:22px;padding:22px;margin-top:16px;font:13.5px/1.65 "Geist Mono",monospace;overflow-x:auto}
+.code .c{color:#9897b0}.code .s{color:#b8d4a8}.code .k{color:#b9c4ff}
+.facts2{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px}
+.facts2>div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
+.facts2 b{display:block;font:400 40px/1 "Instrument Serif",serif;letter-spacing:-.01em}
+.facts2 span{color:var(--ink3);font-size:14px}
+@media (max-width:760px){.facts2{grid-template-columns:1fr 1fr}}
+
+.compare{background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;font-size:15px}
+.compare div{padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:12px;border-bottom:1px solid var(--line)}
 .compare div:last-child{border-bottom:0}
 .compare span{color:var(--ink3)}
-.compare b{font-weight:600;text-align:right}
+.compare b{font-weight:500;text-align:right}
 .compare .us{background:var(--soft)}
-.compare .us b{color:var(--go)}
-.srcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0;margin-top:24px;border-top:1px solid var(--line)}
-.srcs a{display:flex;justify-content:space-between;gap:10px;padding:14px 4px;border-bottom:1px solid var(--line);text-decoration:none;min-height:44px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;margin-top:28px}
+@media (max-width:820px){.split{grid-template-columns:1fr}}
+.split p{color:var(--ink2);margin:0 0 14px;max-width:58ch;font-size:17px}
+.srcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:28px}
+.srcs a{display:flex;justify-content:space-between;gap:10px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;text-decoration:none;min-height:48px}
+.srcs a:hover{border-color:#b9b8c8}
 .srcs a span{color:var(--ink3);font-size:14px}
-.faq{margin-top:20px;max-width:760px}
+.faq{margin-top:24px;max-width:780px}
 .faq details{border-bottom:1px solid var(--line)}
-.faq summary{cursor:pointer;font-weight:600;padding:16px 0;min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary{cursor:pointer;font-weight:500;font-size:17px;padding:18px 0;min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:12px}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";color:var(--ink3);font-weight:400;font-size:20px;line-height:1}
+.faq summary::after{content:"+";color:var(--ink3);font-weight:400;font-size:22px;line-height:1}
 .faq details[open] summary::after{content:"\2212"}
-.faq p{margin:0 0 16px;color:var(--ink2)}
-footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--ink3);font-size:14px}
+.faq p{margin:0 0 18px;color:var(--ink2)}
+footer{padding:36px 0 48px;color:var(--ink3);font-size:14px;border-top:1px solid var(--line)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
-.reveal{opacity:0;transform:translateY(8px);transition:opacity .35s ease-out,transform .35s ease-out}
+.reveal{opacity:0;transform:translateY(8px);transition:opacity .38s ease-out,transform .38s ease-out}
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
 <body>
 <a class="skip" href="#tool">Skip to the tool</a>
+<div class="fields" aria-hidden="true"><i class="f1"></i><i class="f2"></i><i class="f3"></i><div class="grid-lines"></div></div>
+<div class="page">
 <header class="top"><div class="wrap">
   <a class="logo" href="#" aria-label="Bump home">
-    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#0f1720"/><path d="M8 18.5l6-6 6 6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 12.5l6-6 6 6" fill="none" stroke="#3fd08f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="9" fill="#14141c"/><path d="M8.5 18.5l5.5-5.5 5.5 5.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 12.5l5.5-5.5 5.5 5.5" fill="none" stroke="#9fb0f2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     Bump
   </a>
-  <nav class="links" aria-label="Main">
-    <a href="#how" class="opt">How it works</a>
-    <a href="#faq" class="opt">FAQ</a>
-    <a href="https://github.com/fawazfff/bump">GitHub</a>
+  <nav class="pill-nav" aria-label="Main">
+    <a href="#tool">Try it</a>
+    <a href="#how">How it works</a>
+    <a href="#hood">Under the hood</a>
+    <a href="#faq">FAQ</a>
   </nav>
+  <a class="btn-dark" href="https://github.com/fawazfff/bump">GitHub <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
 </div></header>
 
 <main>
-<div class="wrap">
-  <section class="hero" aria-labelledby="h1">
-    <h1 id="h1">Upgrade your whole stack without reading the release notes yourself.</h1>
-    <p class="lede">Pick what you run today and what you want to run. Savant reads every release note in between, for every library at once, and gives you the steps in the order to do them. Each step comes with the exact line from the official notes, checked word for word.</p>
-    <ul class="facts" id="facts"></ul>
-  </section>
+<section class="hero" aria-labelledby="h1"><div class="wrap">
+  <h1 id="h1" class="serif">Upgrade everything.<br><em>Read nothing twice.</em></h1>
+  <p class="lede">Pick what you run and what you want to run. SubQ Savant reads every release note in between, for your whole stack in one request, and gives you the steps in order. Every step quotes the official notes, checked word for word.</p>
+  <div class="cta">
+    <a class="btn-navy" href="#tool">Build my checklist <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <div class="libs-row"><div class="dots" aria-hidden="true"><span style="background:#3b5b8c">Py</span><span style="background:#1f4d3a">Dj</span><span style="background:#2c2c6c">pd</span><span style="background:#2e6da4">np</span><span style="background:#5b3c88">+5</span></div><span id="libcount">767 versions of notes on file</span></div>
+  </div>
 
+  <div class="stage" aria-hidden="true">
+    <div class="fan" id="fan"></div>
+    <svg class="wires" viewBox="0 0 1000 520" preserveAspectRatio="none"><path d="M200 120 C 260 160, 300 200, 300 230" fill="none" stroke="#c9c8d8" stroke-width="1.2"/><path d="M800 170 C 740 200, 710 220, 700 250" fill="none" stroke="#c9c8d8" stroke-width="1.2"/><circle cx="300" cy="230" r="3.5" fill="#c9c8d8"/><circle cx="700" cy="250" r="3.5" fill="#c9c8d8"/></svg>
+    <div class="core">
+      <h3>Python 3.11 → 3.14 with Django 4.2 → 5.2</h3>
+      <ul>
+        <li><span class="bx on"></span><span>Upgrade Django to 5.2.8 before moving to Python 3.14</span><span class="tg">Django 5.2.8</span></li>
+        <li><span class="bx on"></span><span>Set USE_TZ explicitly and fix naive datetimes</span><span class="tg">Django 5.0</span></li>
+        <li><span class="bx"></span><span>Stop uploading many files through one FileInput</span><span class="tg">Django 4.2.1</span></li>
+        <li><span class="bx"></span><span>Remove imports of the dropped PEP 594 modules</span><span class="tg">Python 3.13</span></li>
+      </ul>
+    </div>
+    <div class="float fl1 floaty"><div class="ico"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 2.5h7l3 3v10H4z" fill="none" stroke="#454656" stroke-width="1.4"/><path d="M6.5 8h5M6.5 11h5" stroke="#454656" stroke-width="1.4" stroke-linecap="round"/></svg></div><b>85 release notes in.</b><span>15 steps out, in the right order.</span></div>
+    <div class="float fl2 floaty d2"><b>Found word for word</b><span>“Drop support for Python 3.7, require Python 3.8 or above.”</span></div>
+    <div class="float fl3 floaty d3"><b>125K tokens</b><span>read in one request</span><div class="meter-mini"><i></i></div></div>
+    <div class="float fl4 floaty"><b>One request</b><span>every library, side by side</span></div>
+  </div>
+</div></section>
+
+<div class="wrap">
   <section class="tool" id="tool" aria-labelledby="tool-h">
-    <h2 id="tool-h">Your stack</h2>
-    <p class="sub">Up to five libraries. Pick a saved plan below to see a result straight away, or build your own and run it live.</p>
+    <h2 id="tool-h" class="serif">Your stack</h2>
+    <p class="sub">Up to five libraries. Open a saved plan to see a result straight away, or build your own and run it live.</p>
     <div class="rows" id="rows"></div>
     <div class="toolbar">
       <button class="btn" id="add" type="button">Add a library</button>
@@ -195,10 +304,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     </div>
     <details class="key">
       <summary>Use your own SubQ key</summary>
-      <div class="kbox">
-        <label class="sr" for="key">SubQ API key</label>
-        <input type="password" id="key" placeholder="sk-..." autocomplete="off" spellcheck="false">
-      </div>
+      <div class="kbox"><label class="sr" for="key">SubQ API key</label><input type="password" id="key" placeholder="sk-..." autocomplete="off" spellcheck="false"></div>
       <p>The shared key allows a few live runs per visitor each hour. Your key is sent with this one request to SubQ and is not stored anywhere.</p>
     </details>
     <div class="status" id="status" role="status" aria-live="polite"></div>
@@ -210,10 +316,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
   <section id="plan" aria-labelledby="plan-h" tabindex="-1">
     <div class="plan-head">
-      <h2 id="plan-h"></h2>
-      <div class="plan-actions">
-        <button class="btn" id="copy" type="button">Copy as Markdown</button>
-      </div>
+      <h2 id="plan-h" class="serif"></h2>
+      <div class="plan-actions"><button class="btn" id="copy" type="button">Copy as Markdown</button></div>
     </div>
     <p class="plan-summary" id="plan-sum"></p>
     <div class="meta" id="plan-meta"></div>
@@ -224,23 +328,19 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 </div>
 
 <section class="band" id="how" aria-labelledby="how-h"><div class="wrap">
-  <h2 id="how-h" class="reveal">One read of everything, instead of forty tabs.</h2>
-  <div class="cols">
-    <div class="reveal"><h3>We keep the notes</h3><p>Bump stores the official release notes for every version of nine popular libraries, straight from each project's own docs. No blog posts, no summaries.</p></div>
-    <div class="reveal"><h3>Savant reads the whole range</h3><p>Your stack's full range of notes goes to SubQ Savant in a single request, often a few hundred thousand tokens. It sees every library side by side, so it can tell when one upgrade has to wait for another.</p></div>
-    <div class="reveal"><h3>We check every quote</h3><p>Each step has to cite the notes it came from. Bump searches that exact library and version for the quote. If it is not there word for word, the step is thrown out and we tell you.</p></div>
+  <h2 id="how-h" class="serif reveal">One read of everything, <em>instead of forty tabs.</em></h2>
+  <div class="cards3">
+    <div class="reveal"><div class="ico"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M5 3h7l3 3v11H5z" fill="none" stroke="#454656" stroke-width="1.5"/></svg></div><h3>We keep the real notes</h3><p>Official release notes for 767 versions of nine libraries, taken straight from each project's own docs. No blog posts, no summaries.</p></div>
+    <div class="reveal"><div class="ico"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5" fill="none" stroke="#454656" stroke-width="1.5"/><path d="M10 6.5V10l2.5 1.5" stroke="#454656" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></div><h3>Savant reads the whole range</h3><p>Your stack's full range of notes goes to SubQ Savant in a single request. It sees every library side by side, so it can tell when one upgrade has to wait for another.</p></div>
+    <div class="reveal"><div class="ico"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="#454656" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>We check every quote</h3><p>Each step must quote the notes it came from. Bump searches that library's notes for the quote. If it is not there word for word, the step is removed and we tell you.</p></div>
   </div>
-</div></section>
-
-<section class="band" aria-labelledby="why-h"><div class="wrap">
-  <h2 id="why-h" class="reveal">Why it has to be one request.</h2>
   <div class="split">
     <div class="reveal">
-      <p>Upgrades break where libraries meet. FastAPI only works with Pydantic v2 from 0.100 on. Django 5.0 stops supporting Python 3.9. pandas 2.x has its own NumPy floor. A tool that reads one library at a time can't see any of that.</p>
-      <p>Chopping the notes into pieces and searching them (what most AI tools do) loses the same links. Savant's context window holds the whole stack at once, so the order of the checklist comes from reading all of it together.</p>
+      <p>Upgrades break where libraries meet. FastAPI only supports Pydantic v2 from 0.100 on. Django 5.0 drops Python 3.9. Django 5.2 only supports Python 3.14 from 5.2.8. A tool that reads one library at a time can't see any of that.</p>
+      <p>Chopping the notes into chunks and searching them loses the same links. Savant's context window holds the whole stack at once, so the order of the checklist comes from reading all of it together.</p>
     </div>
     <div class="compare reveal" aria-label="Reading the notes by hand versus Bump">
-      <div><span>Django 3.2 to 5.2 with Python 3.9 to 3.13</span><b></b></div>
+      <div><span>Django 3.2 → 5.2 with Python 3.9 → 3.13</span><b></b></div>
       <div><span>Release notes to read</span><b>117 versions</b></div>
       <div><span>Size</span><b>about 146K tokens</b></div>
       <div><span>Reading it yourself</span><b>a long afternoon</b></div>
@@ -249,19 +349,45 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   </div>
 </div></section>
 
+<section class="band" id="hood" aria-labelledby="hood-h"><div class="wrap">
+  <h2 id="hood-h" class="serif reveal">Under the hood</h2>
+  <p class="intro reveal">What actually happens when you press the button, and the numbers from real runs.</p>
+  <div class="pipe">
+    <div class="reveal"><code>fetch_notes.py</code><b>Collect</b><p>Official notes for every version, cleaned and stored per library.</p></div>
+    <div class="reveal"><code>select()</code><b>Pick the range</b><p>Every version after “you run”, up to and including “upgrade to”.</p></div>
+    <div class="reveal"><code>1 request</code><b>Savant reads it all</b><p>Up to 1.2M tokens, streamed, low reasoning effort.</p></div>
+    <div class="reveal"><code>verify()</code><b>Check each quote</b><p>Must appear in that library's notes, or the step is dropped.</p></div>
+    <div class="reveal"><code>NDJSON</code><b>Stream it back</b><p>Progress, keep-alives, then the checked plan.</p></div>
+  </div>
+  <div class="facts2" id="facts"></div>
+  <div class="charts">
+    <div class="chart reveal"><h3>Release notes on file</h3><p class="k">Tokens of official notes per library. Hover a bar for versions.</p><div id="c-libs"></div></div>
+    <div class="chart reveal"><h3>Time to answer, saved plans</h3><p class="k">Seconds per run, with the tokens read. Thinking time, not reading, sets the pace.</p><div id="c-time"></div></div>
+  </div>
+<pre class="code reveal" aria-label="The request Bump sends"><span class="c">// one request per plan: every library, every version in range</span>
+POST https://api.subq.ai/v1/responses
+{ <span class="k">"model"</span>: <span class="s">"subq-savant-1.4"</span>,
+  <span class="k">"input"</span>: <span class="s">"=== Python 3.12 release notes === ... (85 versions, 125K tokens)</span>
+<span class="s">            Using ONLY the text above, write the upgrade plan ..."</span>,
+  <span class="k">"reasoning"</span>: { <span class="k">"effort"</span>: <span class="s">"low"</span> }, <span class="k">"stream"</span>: true }
+
+<span class="c">// then, for every step Savant returns</span>
+keep step  <span class="k">only if</span>  normalise(step.quote) is inside normalise(notes[step.library][any version])</pre>
+</div></section>
+
 <section class="band" aria-labelledby="src-h"><div class="wrap">
-  <h2 id="src-h" class="reveal">Where the notes come from</h2>
+  <h2 id="src-h" class="serif reveal">Where the notes <em>come from</em></h2>
   <div class="srcs" id="srcs"></div>
 </div></section>
 
 <section class="band" id="faq" aria-labelledby="faq-h"><div class="wrap">
-  <h2 id="faq-h" class="reveal">Questions</h2>
+  <h2 id="faq-h" class="serif reveal">Questions</h2>
   <div class="faq">
-    <details><summary>Why does a live run take a minute or two?</summary><p>Savant reads the whole range and then thinks it through before writing the plan. Most of the wait is the thinking, not the reading: a run over 60K tokens and a run over 800K tokens take roughly the same time. The saved plans load instantly.</p></details>
-    <details><summary>Can I trust the steps?</summary><p>Every quote has been found word for word in the library and version it is credited to. Steps whose quotes could not be found are removed and counted under the list. The advice in each step is Savant's reading of that quote, so read the quote before you act on anything high risk.</p></details>
-    <details><summary>Why only these nine libraries?</summary><p>Bump only answers from release notes it actually holds, so each library has to be fetched and cleaned first. Python, Django, pandas, NumPy, React, Pydantic, Flask, FastAPI and SQLAlchemy cover a lot of real stacks. Adding more is a matter of adding a source to the fetch script.</p></details>
-    <details><summary>Does it look at my code?</summary><p>No. Bump only reads the release notes. It tells you what changed between your versions and in what order to deal with it. Searching your own code for the things it names is the next step, and the quotes give you the exact words to search for.</p></details>
-    <details><summary>Is there a size limit?</summary><p>Live runs are capped at 1.2 million tokens of notes, which covers every combination on this page. Savant can take far more, but very large inputs get slower and less precise, so we keep runs where the quality is high.</p></details>
+    <details><summary>Why does a live run take a minute or two?</summary><p>Savant reads the whole range and then thinks it through before writing the plan. Most of the wait is the thinking, not the reading: a run over 18K tokens and a run over 146K tokens take roughly the same time. Saved plans load instantly.</p></details>
+    <details><summary>Can I trust the steps?</summary><p>Every quote has been found word for word in the library it is credited to. Steps whose quotes could not be found are removed and counted under the list. The advice in each step is Savant's reading of that quote, so read the quote before you act on anything high risk.</p></details>
+    <details><summary>Why only these nine libraries?</summary><p>Bump only answers from release notes it actually holds, so each library has to be fetched and cleaned first. Adding more is a matter of adding a source to the fetch script.</p></details>
+    <details><summary>Does it look at my code?</summary><p>No. Bump only reads the release notes. It tells you what changed between your versions and in what order to deal with it. The quotes give you the exact words to search your code for.</p></details>
+    <details><summary>Is there a size limit?</summary><p>Live runs are capped at 1.2 million tokens of notes, which covers every combination on this page. Savant can take more, but very large inputs get slower and less precise, so we keep runs where the quality is high.</p></details>
   </div>
 </div></section>
 </main>
@@ -270,7 +396,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   <span>Bump, built on SubQ Savant for the Contextmaxxing competition.</span>
   <span><a href="https://github.com/fawazfff/bump">Source on GitHub</a></span>
 </div></footer>
-
+</div>
 <script>
 const LIBS = __LIBS__;
 const STATS = __STATS__;
@@ -296,7 +422,16 @@ function lines(lib){
 function rangeTokens(lib,from,to){let t=0,n=0;for(const [v,k] of LIBS[lib].versions){if(cmp(v,from)>0&&cmp(v,to)<=0){t+=k;n++;}}return{t,n};}
 
 // facts
-$('facts').innerHTML=[[STATS.libs,'libraries'],[STATS.versions.toLocaleString(),'versions of release notes'],[fmtK(STATS.tokens),'tokens of official notes on file']].map(([b,s])=>`<li><b>${b}</b><span>${s}</span></li>`).join('');
+$('facts').innerHTML=[[STATS.libs,'libraries'],[STATS.versions.toLocaleString(),'versions of release notes'],[fmtK(STATS.tokens),'tokens of official notes on file'],['1','Savant request per plan']].map(([b,s])=>`<div class="reveal"><b>${b}</b><span>${s}</span></div>`).join('');
+$('libcount').textContent=`${STATS.versions} versions of notes on file`;
+// fan of release-note sheets behind the hero checklist
+(()=>{const items=[['Python 3.13','What’s New'],['Django 5.0','release notes'],['pandas 2.0','what’s new'],['NumPy 2.0.0','release notes'],['Pydantic 2.0','migration guide'],['FastAPI 0.100.0','release notes'],['SQLAlchemy 2.0.0','changelog']];
+  const n=items.length;$('fan').innerHTML=items.map(([b,s],i)=>{const a=(i-(n-1)/2)*9;return `<div class="sheet" style="transform:rotate(${a}deg)"><b>${b}</b><small>${s}</small><div class="ln"></div><div class="ln m"></div><div class="ln s ${i%2?'hl':''}"></div><div class="ln"></div><div class="ln m ${i%3?'':'hl'}"></div><div class="ln s"></div><div class="ln"></div></div>`;}).join('');})();
+// chart: notes per library (single series, horizontal bars, values labelled, hover tip)
+(()=>{const rows=Object.values(LIBS).map(l=>({n:l.name,t:l.versions.reduce((a,[,k])=>a+k,0),v:l.versions.length})).sort((a,b)=>b.t-a.t);const max=rows[0].t;
+  $('c-libs').innerHTML=rows.map(r=>`<div class="hbar"><span class="nm">${esc(r.n)}</span><span class="tr"><i style="width:${(r.t/max*100).toFixed(1)}%"></i></span><span class="v">${fmtK(r.t)}</span><span class="tip">${esc(r.n)}: ${r.v} versions, ${fmtK(r.t)} tokens</span></div>`).join('')+`<table class="sr"><caption>Tokens of release notes per library</caption>${rows.map(r=>`<tr><td>${esc(r.n)}</td><td>${r.t}</td><td>${r.v} versions</td></tr>`).join('')}</table>`;})();
+function timeChart(){if(!EX.length)return;const rows=EX.map(e=>({n:e.label,f:e.label.split(' ')[0],s:e.seconds,t:e.tokens})).sort((a,b)=>b.t-a.t);const max=Math.max(...rows.map(r=>r.s));
+  $('c-time').innerHTML=rows.map(r=>`<div class="hbar" style="grid-template-columns:150px 1fr 52px"><span class="nm">${esc(r.f)} <span class="mono" style="color:var(--ink3)">${fmtK(r.t)}</span></span><span class="tr"><i style="width:${(r.s/max*100).toFixed(1)}%"></i></span><span class="v">${r.s}s</span><span class="tip">${esc(r.n)}: ${fmtK(r.t)} tokens in ${r.s}s</span></div>`).join('')+`<table class="sr"><caption>Seconds per saved plan</caption>${rows.map(r=>`<tr><td>${esc(r.n)}</td><td>${r.t} tokens</td><td>${r.s} seconds</td></tr>`).join('')}</table>`;}
 $('srcs').innerHTML=Object.entries(LIBS).map(([k,l])=>`<a href="${l.src}" rel="noopener">${esc(l.name)} <span>${l.versions.length} versions</span></a>`).join('');
 
 // rows
@@ -400,7 +535,7 @@ function showExample(i,btn){
   $('plan').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
   $('plan').focus({preventScroll:true});
 }
-fetch('examples.json').then(r=>r.json()).then(list=>{EX=list;$('exlist').innerHTML=list.map((e,i)=>`<button class="ex" type="button" aria-pressed="false" data-i="${i}">${esc(e.label)}</button>`).join('');
+fetch('examples.json').then(r=>r.json()).then(list=>{EX=list;timeChart();$('exlist').innerHTML=list.map((e,i)=>`<button class="ex" type="button" aria-pressed="false" data-i="${i}">${esc(e.label)}</button>`).join('');
   $('exlist').querySelectorAll('.ex').forEach(b=>b.addEventListener('click',()=>showExample(+b.dataset.i,b)));}).catch(()=>{$('exlist').textContent='Saved plans could not be loaded.';});
 
 // live run
@@ -430,5 +565,6 @@ addRow('pydantic','1.10.0','2.10.6');addRow('fastapi','0.95.0','0.115.14');
 const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{rootMargin:'0px 0px -8% 0px'}):null;
 document.querySelectorAll('.reveal').forEach(el=>io?io.observe(el):el.classList.add('in'));
 </script>
+
 </body>
 </html>
