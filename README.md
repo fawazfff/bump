@@ -11,11 +11,13 @@ Pick the libraries you run, the versions you're on and the versions you want, or
 Live site: https://bump-savant.vercel.app
 Built for SubQ Contextmaxxing, **Best Document Intelligence ($5,000 prize)**.
 
+**Project owner and competition entrant:** Fawaz Ibrahim.
+
 Demo video (1:57, with narration): [docs/demo.mp4](docs/demo.mp4)
 
 ![Bump home](docs/img/home.png)
 
-**Competition post:** Add the public X thread URL here before submitting.
+**X entry post:** Add the public post URL here after publishing.
 
 
 ## The problem
@@ -30,6 +32,8 @@ The worst breaks happen **where libraries meet**:
 These links are scattered across different libraries' notes, so you only catch them if you read everything.
 
 ## How Bump solves it
+
+**Savant integration:** The app calls `https://api.subq.ai/v1/responses` with `subq-savant-1.4`. For each upgrade plan, it sends the release notes for every selected library and every version in the requested range together in one request, up to 1.2M tokens.
 
 1. **We hold the real notes.** `pipeline/fetch_notes.py` pulls the official release notes for 767 versions of 9 libraries (Python, Django, pandas, NumPy, React, Pydantic, Flask, FastAPI, SQLAlchemy) straight from each project's docs, about 806K tokens in all.
 2. **Savant reads the whole range at once.** Bump selects every version after "you run" up to and including "upgrade to", for every library in your stack, and sends all of it in one Savant request (up to 1.2M tokens). Because Savant sees every library side by side, it can order the steps so one upgrade waits for another.
