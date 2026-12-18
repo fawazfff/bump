@@ -9,10 +9,14 @@
 Pick the libraries you run, the versions you're on and the versions you want, or paste your `requirements.txt`, `pyproject.toml` or `package.json` and Bump fills them in (the file is read in your browser and never uploaded). Bump sends every release note in between, for every library at once, to **SubQ Savant in a single request**. It gets back an ordered upgrade checklist. Every step carries the exact line from the official notes, and Bump checks that line word for word before showing it.
 
 Live site: https://bump-savant.vercel.app
+Built for SubQ Contextmaxxing, **Best Document Intelligence ($5,000 prize)**.
 
 Demo video (1:57, with narration): [docs/demo.mp4](docs/demo.mp4)
 
 ![Bump home](docs/img/home.png)
+
+**Competition post:** Add the public X thread URL here before submitting.
+
 
 ## The problem
 
@@ -94,3 +98,7 @@ Deploy on Vercel with `SUBQ_API_KEY` set. `api/plan.js` is a plain Node function
 - `site/`: the static page.
 
 Built for SubQ's Contextmaxxing competition, on `subq-savant-1.4`.
+
+## AI assistance
+
+AI tools were used to assist with parts of the implementation, debugging and documentation. The project direction and final submission are by Fawaz Ibrahim.
