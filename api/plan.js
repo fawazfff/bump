@@ -56,9 +56,21 @@ function verify(j, stack, blocks) {
   for (const s of (j.steps || [])) {
     const lib = libOf(s.library), q = norm(s.quote);
     const rows = lib ? blocks[lib] : [];
-    const hit = q.length > 12 ? rows.find(r => norm(r.text).includes(q)) : null;
-    if (hit) steps.push({ ...s, library: NAMES[lib], lib, found_in: hit.v, version_ok: cmp(hit.v, s.version) === 0 || String(hit.v).startsWith(String(s.version)) });
-    else dropped.push({ library: s.library, version: s.version, action: s.action });
+    const versionMatches = v => {
+      const claimed = pv(s.version), actual = pv(v);
+      return !!claimed && !!actual && cmp(v, s.version) === 0;
+    };
+    const hit = q.length > 12 ? rows.find(r => versionMatches(r.v) && norm(r.text).includes(q)) : null;
+    if (hit) steps.push({ ...s, library: NAMES[lib], lib, found_in: hit.v, version_ok: true });
+    else {
+      const quoteExistsInRange = q.length > 12 && rows.some(r => norm(r.text).includes(q));
+      dropped.push({
+        library: s.library,
+        version: s.version,
+        action: s.action,
+        reason: quoteExistsInRange ? 'quote_found_under_different_version' : 'quote_not_found_in_claimed_version'
+      });
+    }
   }
   return { steps, dropped };
 }
