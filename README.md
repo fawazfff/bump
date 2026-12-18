@@ -79,6 +79,7 @@ The React run shows the check working: Savant gave 15 steps, 4 quotes weren't fo
 
 - **Saved plans** load instantly on the site.
 - **Live runs** take about 1 to 3 minutes. Most of that is Savant thinking, not reading.
+- **Production spot-check (18 Dec 2026):** Pydantic 1.10.0 → 2.10.6 sent 33,793 tokens covering 78 release-note versions. Savant returned 15 migration steps in 143 seconds; every displayed quote matched the exact library and release version, with zero rejected steps. This is one measured run, not a latency guarantee.
 - Each visitor gets a few live runs per hour. The server holds the SubQ key, so nobody has to bring one.
 
 ![Mobile](docs/img/mobile.png)
