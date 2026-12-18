@@ -17,7 +17,7 @@ Demo video (1:57, with narration): [docs/demo.mp4](docs/demo.mp4)
 
 ![Bump home](docs/img/home.png)
 
-**X entry post:** Add the public post URL here after publishing.
+**X entry post:** [View the original SubQ competition post](https://x.com/fawaztechyt_/status/2133708990928629823).
 
 
 ## The problem
