@@ -92,8 +92,14 @@ function verify(j, stack, blocks) {
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') { res.statusCode = 405; return res.end('POST only'); }
-  const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
   res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8'); res.setHeader('Cache-Control', 'no-store');
+  let b;
+  try {
+    b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+  } catch (_) {
+    res.statusCode = 400;
+    return res.end(JSON.stringify({ error: 'Request body must be valid JSON.' }) + '\n');
+  }
   const fail = (msg, code = 400) => { res.statusCode = code; res.end(JSON.stringify({ error: msg }) + '\n'); };
   const stack = (Array.isArray(b.stack) ? b.stack : []).slice(0, 5).map(s => ({ lib: String(s.lib || ''), from: String(s.from || ''), to: String(s.to || '') }));
   if (!stack.length) return fail('Add at least one library.');
