@@ -8,8 +8,23 @@ const NAMES = { python: 'Python', django: 'Django', pandas: 'pandas', numpy: 'Nu
 const MAX_TOKENS = 1200000, PER_HOUR = 6, MAX_ACTIVE = 3;
 const hits = new Map(); let active = 0;
 
-function pv(v) { const m = String(v).match(/^(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:(a|b|rc)(\d+))?/); if (!m) return null; return [+m[1], +(m[2] || 0), +(m[3] || 0), m[4] ? -1 : 0, +(m[5] || 0)]; }
-function cmp(a, b) { a = pv(a); b = pv(b); for (let i = 0; i < 5; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; }
+function pv(v) {
+  const m = String(v).trim().match(/^v?(0|[1-9]\\d*)(?:\\.(0|[1-9]\\d*))?(?:\\.(0|[1-9]\\d*))?(?:(a|b|rc)(0|[1-9]\\d*))?$/i);
+  if (!m) return null;
+  const prerelease = m[4] ? ({ a: 0, b: 1, rc: 2 }[m[4].toLowerCase()]) : 3;
+  return [+m[1], +(m[2] || 0), +(m[3] || 0), prerelease, +(m[5] || 0)];
+}
+function cmp(a, b) {
+  a = pv(a); b = pv(b);
+  if (!a || !b) return NaN;
+  for (let i = 0; i < 5; i++) if (a[i] !== b[i]) return a[i] - b[i];
+  return 0;
+}
+function validRange(s) {
+  if (!LIBS[s.lib] || !pv(s.from) || !pv(s.to) || cmp(s.from, s.to) >= 0) return false;
+  const versions = LIBS[s.lib].map(r => r.v);
+  return versions.some(v => cmp(v, s.from) === 0) && versions.some(v => cmp(v, s.to) === 0);
+}
 const norm = s => String(s).replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[*_#>|`]/g, '').replace(/\s+/g, ' ').toLowerCase().trim();
 
 function select(stack) {
@@ -84,7 +99,8 @@ module.exports = async (req, res) => {
   if (!stack.length) return fail('Add at least one library.');
   for (const s of stack) {
     if (!LIBS[s.lib]) return fail('Unknown library: ' + s.lib);
-    if (!pv(s.from) || !pv(s.to) || cmp(s.from, s.to) >= 0) return fail(`Pick a newer "to" version than "from" for ${NAMES[s.lib]}.`);
+    if (!pv(s.from) || !pv(s.to) || cmp(s.from, s.to) >= 0) return fail(`Pick a valid, newer "to" version than "from" for ${NAMES[s.lib]}.`);
+    if (!validRange(s)) return fail(`Official release notes are not available for both selected endpoint versions of ${NAMES[s.lib]}. Choose versions listed by Bump so the plan does not skip an undocumented range.`);
   }
   if (new Set(stack.map(s => s.lib)).size !== stack.length) return fail('Each library can appear once.');
   const { text, blocks } = select(stack);
@@ -110,4 +126,4 @@ module.exports = async (req, res) => {
   } catch (e) { clearInterval(hb); res.write(JSON.stringify({ error: String(e.message || e) }) + '\n'); }
   finally { active--; res.end(); }
 };
-module.exports.LIBS = LIBS; module.exports.select = select; module.exports.prompt = prompt; module.exports.savant = savant; module.exports.verify = verify; module.exports.NAMES = NAMES;
+module.exports.LIBS = LIBS; module.exports.select = select; module.exports.prompt = prompt; module.exports.savant = savant; module.exports.verify = verify; module.exports.NAMES = NAMES; module.exports.pv = pv; module.exports.cmp = cmp; module.exports.validRange = validRange;
