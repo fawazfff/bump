@@ -9,7 +9,7 @@ const MAX_TOKENS = 1200000, PER_HOUR = 6, MAX_ACTIVE = 3;
 const hits = new Map(); let active = 0;
 
 function pv(v) {
-  const m = String(v).trim().match(/^v?(0|[1-9]\\d*)(?:\\.(0|[1-9]\\d*))?(?:\\.(0|[1-9]\\d*))?(?:(a|b|rc)(0|[1-9]\\d*))?$/i);
+  const m = String(v).trim().match(/^v?(0|[1-9]\d*)(?:\\.(0|[1-9]\d*))?(?:\\.(0|[1-9]\d*))?(?:(a|b|rc)(0|[1-9]\d*))?$/i);
   if (!m) return null;
   const prerelease = m[4] ? ({ a: 0, b: 1, rc: 2 }[m[4].toLowerCase()]) : 3;
   return [+m[1], +(m[2] || 0), +(m[3] || 0), prerelease, +(m[5] || 0)];
